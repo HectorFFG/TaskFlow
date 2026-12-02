@@ -1,11 +1,13 @@
 import { Router } from "express";
 import { controladorTrabajo } from "../controllers/trabajo.js";
+import { controladorSubtareas } from "../controllers/subtareas.js";
 import { autorizarEquipo, autorizarProyecto, autorizarRoles, requerirSesion } from "../middlewares/autorizacion.js";
 import { reglas as v } from "../validators/trabajo.js";
 
 export function rutasTrabajo(pool, auth) {
   const router = Router();
   const c = controladorTrabajo(pool);
+  const s = controladorSubtareas(pool);
   const sesion = requerirSesion(auth);
   const admin = autorizarRoles("administrador");
   const leer = autorizarProyecto(pool);
@@ -18,6 +20,8 @@ export function rutasTrabajo(pool, auth) {
   const e = p + "/equipos/:equipoId";
   const t = p + "/tareas/:tareaId";
   const comentario = t + "/comentarios/:comentarioId";
+  const listaSubtareas = t + "/subtareas";
+  const subtarea = listaSubtareas + "/:subtareaId";
 
   router.get("/proyectos", sesion, v.listaProyectos, c.proyectos);
   router.post("/proyectos", sesion, admin, v.altaProyecto, c.altaProyecto);
@@ -56,6 +60,14 @@ export function rutasTrabajo(pool, auth) {
   router.patch(t + "/archivo", sesion, v.archivoTarea, gestionar, c.archivoTarea);
   router.delete(t, sesion, v.bajaTarea, gestionar, c.bajaTarea);
   router.get(t + "/historial", sesion, v.historial, dirigir, c.historial);
+
+  router.get(listaSubtareas, sesion, v.tarea, s.consultar);
+  router.post(listaSubtareas, sesion, v.altaSubtarea, gestionar, s.alta);
+  router.get(subtarea, sesion, v.subtarea, s.consultar);
+  router.patch(subtarea, sesion, v.editarSubtarea, gestionar, s.editar);
+  router.patch(subtarea + "/cumplimiento", sesion, v.cumplimientoSubtarea, escribir, s.cumplimiento);
+  router.patch(subtarea + "/posicion", sesion, v.ordenSubtarea, gestionar, s.ordenar);
+  router.delete(subtarea, sesion, v.bajaSubtarea, gestionar, s.baja);
 
   router.get(t + "/comentarios", sesion, v.listaComentarios, leer, c.comentarios);
   router.post(t + "/comentarios", sesion, v.altaComentario, escribir, c.altaComentario);

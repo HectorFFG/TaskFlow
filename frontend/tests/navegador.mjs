@@ -11,6 +11,7 @@ import { crearApp } from "../../backend/src/app.js";
 import { crearPool } from "../../backend/src/config/postgres.js";
 import { claveDemo, configPruebas, confirmarAislamiento, correoDemo } from "../../backend/tests/soporte.js";
 import { verificarGantt } from "./gantt-navegador.mjs";
+import { verificarSubtareas } from "./subtareas-navegador.mjs";
 
 const frontend = fileURLToPath(new URL("../", import.meta.url));
 const canal = process.env.TASKFLOW_NAVEGADOR || "msedge";
@@ -80,7 +81,8 @@ async function guardar(page, archivo) {
   const cierre = boton(page.locator("#avisos"), "Cerrar");
   if (await cierre.isVisible()) await cierre.click();
   await page.screenshot({ path: resolve(evidencia, archivo + ".png"), animations: "disabled",
-    fullPage: ["03-inicio-escritorio", "06-tarea-historial", "10-dashboard-proyecto", "12-dashboard-movil", "17-gantt-movil"].includes(archivo) });
+    fullPage: ["03-inicio-escritorio", "06-tarea-historial", "10-dashboard-proyecto", "12-dashboard-movil", "17-gantt-movil",
+      "18-subtareas-escritorio", "19-subtareas-movil"].includes(archivo) });
   capturas++;
 }
 
@@ -201,7 +203,8 @@ try {
   process.env.TASKFLOW_API_URL = "http://127.0.0.1:" + servidor.address().port;
   vite = await preview({ root: frontend, configFile: resolve(frontend, "vite.config.js"), preview: { port: 0 } });
   base = "http://127.0.0.1:" + vite.httpServer.address().port + "/";
-  const config = configPruebas();
+  // Toda la regresión comparte una IP local e incluye reinicios y recorridos de los tres roles.
+  const config = { ...configPruebas(), limiteGeneral: 1000 };
   config.origenes.push(new URL(base).origin);
   servidor.on("request", await crearApp({ pool, config }));
   browser = await chromium.launch({ channel: canal });
@@ -563,6 +566,7 @@ try {
 
   await verificarAvance(admin);
   await verificarGantt({ admin, lider, colab, base, pool, paso, accesibilidad, guardar });
+  await verificarSubtareas({ lider, colab, base, pool, paso, accesibilidad, guardar });
   await admin.locator(".cuenta summary").click();
   await link(admin, "Mi perfil").click();
   await visible(encabezado(admin, "Mi perfil"));

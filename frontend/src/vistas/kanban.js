@@ -65,6 +65,7 @@ export async function kanban(ctx) {
 
 function tarjeta(ctx, tarea, nombres, arrastrar, activa, gestiona) {
   const responsable = nombreResponsable(tarea, nombres);
+  const lista = tarea.resumenSubtareas;
   return el("li", { class: "tarjeta-kanban", "data-tarea": tarea.id },
     el("div", { class: "tarjeta-superior" }, prioridadTarea(tarea.prioridad),
       arrastrar && el("span", { class: "asa-kanban", title: "Arrastrar tarjeta" }, icono("grip-vertical"))),
@@ -72,5 +73,7 @@ function tarjeta(ctx, tarea, nombres, arrastrar, activa, gestiona) {
     el("div", { class: "tarjeta-meta" }, el("span", { class: "persona" },
       el("span", { class: "avatar avatar-mini", "aria-hidden": "true" }, tarea.responsableId ? iniciales(responsable) : icono("person")),
       responsable), fechaTarea(tarea)),
+    lista?.total > 0 && el("span", { class: "kanban-subtareas" }, icono("list-check"),
+      `${lista.completadas}/${lista.total} subtareas completadas`),
     activa && boton("Cambiar estado", () => dialogoEstado(ctx, tarea, gestiona), { clase: "btn btn-sm btn-outline-light mover-boton", simbolo: "arrow-left-right" }));
 }

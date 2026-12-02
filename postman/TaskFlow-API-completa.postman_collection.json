@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "TaskFlow · API completa",
-    "description": "Las 64 operaciones documentadas. Usa solo una instancia local de demostración. Define IDs y variables en tu sesión de Postman. Las tres colecciones por fase ejecutan regresiones automatizadas.",
+    "description": "Las 74 operaciones documentadas. Define los IDs y las variables en una sesión local de Postman. Usa las colecciones por fase para las regresiones automatizadas.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -82,6 +82,11 @@
     },
     {
       "key": "version",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "subtareaId",
       "value": "",
       "type": "string"
     }
@@ -17799,6 +17804,161 @@
               "_postman_previewlanguage": "json"
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "Subtareas",
+      "item": [
+        {
+          "name": "GET Listar subtareas y cumplimiento",
+          "request": {
+            "method": "GET",
+            "description": "Administrador o dirección del proyecto. Un miembro ordinario solo accede a la lista de sus tareas activas asignadas.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas"
+          }
+        },
+        {
+          "name": "POST Crear subtarea",
+          "request": {
+            "method": "POST",
+            "description": "Administración o dirección del proyecto activo y tarea activa. La tarea puede estar finalizada.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Revisar materiales\",\n  \"descripcion\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET Consultar subtarea",
+          "request": {
+            "method": "GET",
+            "description": "Administrador o dirección del proyecto. Un miembro ordinario solo accede a la lista de sus tareas activas asignadas.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas/{{subtareaId}}"
+          }
+        },
+        {
+          "name": "PATCH Editar subtarea",
+          "request": {
+            "method": "PATCH",
+            "description": "Administración o dirección del proyecto activo y tarea activa. La tarea puede estar finalizada.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas/{{subtareaId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Revisar agenda\",\n  \"version\": {{version}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH Completar o reabrir subtarea",
+          "request": {
+            "method": "PATCH",
+            "description": "Administrador, dirección o miembro ordinario responsable de la tarea activa. Registra actor y fecha sin modificar el estado de la tarea principal.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas/{{subtareaId}}/cumplimiento",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"completada\": true,\n  \"version\": {{version}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH Cambiar posición de una subtarea",
+          "request": {
+            "method": "PATCH",
+            "description": "Administración o dirección del proyecto activo y tarea activa. La tarea puede estar finalizada.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas/{{subtareaId}}/posicion",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"posicion\": 2,\n  \"version\": {{version}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE Eliminar lógicamente una subtarea",
+          "request": {
+            "method": "DELETE",
+            "description": "Administración o dirección del proyecto activo y tarea activa. La tarea puede estar finalizada.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas/{{subtareaId}}?version={{version}}"
+          }
         }
       ]
     }

@@ -1,6 +1,6 @@
 # Contrato de la API REST
 
-**Base local** `http://127.0.0.1:3000/api/v1`. Vite reenvía `/api` desde el mismo origen del frontend. Las rutas protegidas requieren `Authorization: Bearer <JWT>`. La versión de entrega documenta las 64 operaciones con método, ruta, autenticación, alcance, parámetros, cuerpo, respuestas y ejemplos. [OpenAPI 3.1](taskflow.openapi.json) · [Colección de referencia](../postman/TaskFlow-API-completa.postman_collection.json)
+**Base local** `http://127.0.0.1:3000/api/v1`. Vite reenvía `/api` desde el mismo origen del frontend. Las rutas protegidas requieren `Authorization: Bearer <JWT>`. La versión de entrega documenta 71 operaciones con método, ruta, autenticación, alcance, parámetros, cuerpo, respuestas y ejemplos. [OpenAPI 3.1](taskflow.openapi.json) · [Colección de referencia](../postman/TaskFlow-API-completa.postman_collection.json)
 
 ## Convenciones de solicitud y respuesta
 
@@ -120,6 +120,22 @@ Para abreviar las rutas siguientes, **P** significa `/proyectos/{proyectoId}` y 
 | `DELETE T/comentarios/{comentarioId}` | Autor con acceso o A/D | `motivo` por consulta si es moderación de texto ajeno, valor breve sin información sensible | `204` con auditoría. |
 
 Las posiciones empiezan en 1 y corresponden a la columna completa, incluso si la consulta filtra tarjetas. El servidor vuelve a ordenar las tarjetas afectadas y actualiza su versión. Ante `409 VERSION_DESACTUALIZADA`, el cliente debe consultar el tablero antes de enviar otra mutación. Renderiza `texto` de comentarios como texto plano.
+
+## Subtareas
+
+Agrega el prefijo `/proyectos/{proyectoId}/tareas/{tareaId}` a estas rutas. A significa administración, D dirección del proyecto y M miembro de la tarea activa que tiene asignada.
+
+| Método y ruta relativa | Alcance | Entrada y resultado |
+|---|---|---|
+| `GET /subtareas` | A/D/M | `200`. El objeto `datos` contiene `subtareas`, `total`, `completadas` y `porcentaje`. |
+| `POST /subtareas` | A/D | `titulo` y `descripcion` opcional. Añade al final y devuelve `201` con `Location`. |
+| `GET /subtareas/{subtareaId}` | A/D/M | `200`. Devuelve detalle, versión, fechas y nombres de las cuentas involucradas. |
+| `PATCH /subtareas/{subtareaId}` | A/D | `version` y cambios en `titulo` o `descripcion`. Devuelve `200`. |
+| `PATCH /subtareas/{subtareaId}/cumplimiento` | A/D/M | `version` y `completada` booleano. Devuelve `200` con el resultado. |
+| `PATCH /subtareas/{subtareaId}/posicion` | A/D | `version` y `posicion` entera desde 1. Devuelve `200`. |
+| `DELETE /subtareas/{subtareaId}` | A/D | `?version=…`. Retira la fila y compacta las posiciones. Devuelve `204`. |
+
+Las escrituras requieren que la tarea y el proyecto estén activos. Un proyecto o recurso ajeno devuelve `404`. Una operación vedada sobre un recurso visible devuelve `403`. Una versión obsoleta o un archivo devuelve `409`. Los datos inválidos devuelven `422`. Kanban añade `resumenSubtareas` a cada tarjeta visible con `total` y `completadas`. [Módulo de subtareas](SUBTAREAS.md).
 
 ## Calendario, actividades, avisos y auditoría
 

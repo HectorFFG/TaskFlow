@@ -5,6 +5,7 @@ import {
   accionLegible, directorio, estados, estadoTarea, opciones, opcionesPersonas, prioridades, prioridadTarea, rutaTarea,
 } from "../dominio.js";
 import { contextoProyecto, encabezadoProyecto } from "./proyectos.js";
+import { listaSubtareas } from "./subtareas.js";
 
 export const nombreResponsable = (tarea, personas) => tarea.responsableId
   ? personas.get(tarea.responsableId) ?? "Integrante no disponible" : "Sin responsable";
@@ -142,10 +143,11 @@ export async function detalleTarea(ctx) {
   const { base, proyecto, editable, gestiona } = await contextoProyecto(ctx);
   const ruta = rutaTarea(proyecto.id, ctx.ids[1]);
   const comentariosRuta = ruta + "/comentarios";
-  const [resp, integrantes, comentarios, historial] = await Promise.all([
+  const [resp, integrantes, comentarios, historial, subtareas] = await Promise.all([
     api(ruta, { signal: ctx.signal }), todos(base + "/integrantes", {}, ctx.signal),
     api(comentariosRuta, { filtros: { pagina: ctx.filtros.comentarios, limite: 6 }, signal: ctx.signal }),
     gestiona && api(ruta + "/historial", { filtros: { pagina: ctx.filtros.historial, limite: 6 }, signal: ctx.signal }),
+    api(ruta + "/subtareas", { signal: ctx.signal }),
   ]);
   const tarea = resp.datos;
   const nombres = directorio(integrantes);
@@ -180,6 +182,7 @@ export async function detalleTarea(ctx) {
         el("dt", {}, "Vencimiento"), el("dd", {}, fechaTarea(tarea)),
         el("dt", {}, "Finalización"), el("dd", {}, instante(tarea.finalizadaEn)),
       ))),
+    listaSubtareas(ctx, ruta, tarea, subtareas.datos, { activa, gestiona }),
     panel("Comentarios", el("div", {},
       comentarios.datos.length ? el("ol", { class: "eventos" }, comentarios.datos.map((c) => {
         const propio = c.autorId === ctx.usuario.id;

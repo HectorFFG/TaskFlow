@@ -3,12 +3,12 @@
 Esquema de entrega · PostgreSQL 18.7 · conexión habitual como `proyecto6_app` a `proyecto6_dev`.
 
 - [Diccionario físico y modelo relacional definitivo](../docs/entrega/DICCIONARIO.md)
-- [ER definitivo](../docs/entrega/diagramas/modelo-er-general.svg) · [diagrams.net](../docs/entrega/diagramas/modelo-er.drawio) · [Graphviz](../docs/entrega/diagramas/modelo-er.dot)
+- ER base hasta la versión 6 ([SVG](../docs/entrega/diagramas/modelo-er-general.svg) · [diagrams.net](../docs/entrega/diagramas/modelo-er.drawio) · [Graphviz](../docs/entrega/diagramas/modelo-er.dot)). La extensión de la versión 7 está en [el modelo de subtareas](../docs/SUBTAREAS.md#modelo-y-persistencia).
 - [Notas de diseño y modelo relacional](MODELO_DATOS.md)
 - Diagrama de Fase 2, [editable](modelo.drawio) y [SVG](modelo.svg)
 - [Pruebas reproducibles](pruebas/integridad.test.js)
 
-![Modelo entidad–relación definitivo de TaskFlow](../docs/entrega/diagramas/modelo-er-general.svg)
+![Modelo entidad–relación base de TaskFlow hasta la versión 6](../docs/entrega/diagramas/modelo-er-general.svg)
 
 ## Archivos SQL
 
@@ -21,6 +21,7 @@ Esquema de entrega · PostgreSQL 18.7 · conexión habitual como `proyecto6_app`
 | `semillas/001_catalogos.sql` | Cargar roles, estados y prioridades como versión 4 |
 | `migraciones/005_orden_kanban.sql` | Persistir posiciones por columna, extender la vista de tareas y aplicar unicidad Unicode de nombres de equipo |
 | `migraciones/006_notificaciones.sql` | Persistir avisos de tarea por destinatario y fecha de lectura |
+| `migraciones/007_subtareas.sql` | Crear las subtareas con referencias, orden, cumplimiento y baja lógica |
 | `semillas/002_demostracion.sql` | Insertar datos ficticios en una única transacción usando un hash bcrypt recibido en memoria |
 | `consultas/verificar.sql`, `consultas/seguimiento.sql` | Inspeccionar estructura y consultar avance, productividad, plazos, prioridades, historia y serie semanal |
 
