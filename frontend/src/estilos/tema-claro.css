@@ -1,0 +1,63 @@
+:root[data-bs-theme="light"] {
+  color-scheme: light;
+  --fondo: #f2f5fa;
+  --navegacion: #fff;
+  --superficie: #fff;
+  --tarjeta: #eaf0f8;
+  --borde: #bbcbe0;
+  --texto: #142642;
+  --suave: #465c79;
+  --azul: #224e9e;
+  --bs-body-bg: var(--fondo);
+  --bs-body-color: var(--texto);
+  --bs-secondary-color: var(--suave);
+  --bs-border-color: var(--borde);
+  --bs-tertiary-bg: var(--tarjeta);
+  --bs-link-color-rgb: 35, 78, 158;
+  --bs-link-hover-color-rgb: 22, 58, 121;
+}
+
+[data-bs-theme="light"] :focus-visible { outline-color: #254fba; }
+[data-bs-theme="light"] a:hover { color: #173d84; }
+[data-bs-theme="light"] .btn-primary:hover { color: #fff; }
+[data-bs-theme="light"] .btn-outline-light {
+  --bs-btn-color: #203e69; --bs-btn-border-color: #7b95b6;
+  --bs-btn-hover-color: #142d52; --bs-btn-hover-bg: #e4eeff; --bs-btn-hover-border-color: #456ea3;
+}
+[data-bs-theme="light"] .form-control,
+[data-bs-theme="light"] .form-select { background-color: #fff; border-color: #829abd; color: var(--texto); }
+[data-bs-theme="light"] .form-control::placeholder { color: #536b8d; }
+[data-bs-theme="light"] :is(.lateral, .barra) { background: var(--navegacion); border-color: var(--borde); }
+[data-bs-theme="light"] :is(.menu-link, .campo label, .cabecera-vista h1, .ubicacion, .avance strong, .tarjeta-titulo) { color: var(--texto); }
+[data-bs-theme="light"] :is(.menu-link .bi, .tarjeta-meta, .asa-kanban) { color: var(--suave); }
+[data-bs-theme="light"] :is(.menu-link:hover, .icono-barra:hover, .indicador:hover, .asa-kanban:hover) { background: #e3edfc; }
+[data-bs-theme="light"] :is(.menu-link[aria-current="page"], .selector-vista button[aria-pressed="true"]) {
+  background: #e2edff; color: #193f84; border-color: #91add9;
+}
+[data-bs-theme="light"] .menu-link[aria-current="page"] .bi { color: #244b96; }
+[data-bs-theme="light"] .pestana[aria-current="page"] { color: #193f84; border-color: #406cb9; }
+[data-bs-theme="light"] .tabla { --bs-table-color: var(--texto); --bs-table-bg: #fff; --bs-table-border-color: var(--borde); }
+[data-bs-theme="light"] .tabla thead th { color: var(--texto); background: #e7eef9; }
+[data-bs-theme="light"] .dialogo { background: #fff; border-color: #829abd; }
+[data-bs-theme="light"] .pildora { color: #304666; background: #edf2fa; border-color: #9ab0cb; }
+[data-bs-theme="light"] :is(.pildora.en_proceso, .pildora.media) { color: #21498b; background: #e4efff; border-color: #88aadd; }
+[data-bs-theme="light"] :is(.pildora.finalizado, .pildora.baja) { color: #145c47; background: #e0f6ea; border-color: #70ac98; }
+[data-bs-theme="light"] .pildora.alta { color: #704610; background: #fff2d8; border-color: #ac8751; }
+[data-bs-theme="light"] .pildora.urgente { color: #8a2f46; background: #fceaf0; border-color: #b57487; }
+[data-bs-theme="light"] .plazo-vencido { color: #8a2f46; }
+[data-bs-theme="light"] :is(.indicador-icono, .icono-proyecto, .evento-icono) { background: #e0ecff; color: #254b97; }
+[data-bs-theme="light"] .indicador-icono.violeta { background: #ece6fb; color: #59418b; }
+[data-bs-theme="light"] .indicador-icono.ambar { background: #fcf0d8; color: #754b13; }
+[data-bs-theme="light"] .indicador-icono.verde { background: #def4e9; color: #1a654e; }
+[data-bs-theme="light"] .indicador-icono.gris { background: #e9eff8; color: #435974; }
+[data-bs-theme="light"] .kanban-columna { background: #fff; }
+[data-bs-theme="light"] .tarjeta-kanban { border-color: #aabedb; }
+[data-bs-theme="light"] .contador { background: #dfeafa; color: #264b86; }
+[data-bs-theme="light"] :is(.dia, .acceso) { background: #fff; }
+[data-bs-theme="light"] .dia.fuera { background: #eef2f8; }
+[data-bs-theme="light"] .dia-semana { background: #e2ecfa; }
+[data-bs-theme="light"] .calendario-tarea { background: #dfebff; color: #244985; }
+[data-bs-theme="light"] .calendario-tarea.finalizado { background: #d9f3e5; color: #195b45; }
+[data-bs-theme="light"] .acceso-lienzo { background: #dce9fe; border-color: #b5c8e9; }
+[data-bs-theme="light"] .aviso { color: #163c50; background: #e3f4fc; border-color: #709bb6; }
+[data-bs-theme="light"] .aviso.error { color: #652539; background: #fcebf1; border-color: #b9788d; }

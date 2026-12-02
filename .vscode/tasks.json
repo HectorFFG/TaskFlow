@@ -1,0 +1,44 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "env": {
+      "PSModulePath": "${env:SystemRoot}\\System32\\WindowsPowerShell\\v1.0\\Modules"
+    }
+  },
+  "tasks": [
+    {
+      "label": "TaskFlow - Iniciar",
+      "dependsOn": ["TaskFlow - API", "TaskFlow - Frontend"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "TaskFlow - Crear administrador inicial",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoLogo", "-NoProfile", "-File", "${workspaceFolder}/scripts/taskflow-local.ps1", "administrador"],
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "TaskFlow - API",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoLogo", "-NoProfile", "-File", "${workspaceFolder}/scripts/taskflow-local.ps1", "backend"],
+      "isBackground": true,
+      "hide": true,
+      "presentation": { "panel": "dedicated", "group": "taskflow", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "TaskFlow - Frontend",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoLogo", "-NoProfile", "-File", "${workspaceFolder}/scripts/taskflow.ps1", "desarrollo", "-Componente", "frontend"],
+      "isBackground": true,
+      "hide": true,
+      "presentation": { "panel": "dedicated", "group": "taskflow", "clear": true },
+      "problemMatcher": []
+    }
+  ]
+}

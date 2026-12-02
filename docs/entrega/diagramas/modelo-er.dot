@@ -1,0 +1,45 @@
+digraph TaskFlow {
+  graph [rankdir=LR, bgcolor="white", pad=0.3, nodesep=0.32, ranksep=0.85,
+         labelloc=t, label="TaskFlow | Modelo entidad-relación\nFK de hija a padre · continua: 1 padre · discontinua: 0..1 padre · cobriza: dirección diferida", fontname="Arial", fontsize=16, fontcolor="#153248"];
+  node [shape=box, style="rounded,filled", color="#9db8c9", fontname="Arial",
+        fontsize=13, fontcolor="#153248", margin="0.18,0.12"];
+  edge [fontname="Arial", fontsize=11, color="#31728d", fontcolor="#23576e", arrowsize=0.65];
+  bitacora_actividades [label="bitacora_actividades\nPK  id", fillcolor="#edf1f5"];
+  comentarios [label="comentarios\nPK  id", fillcolor="#fff4de"];
+  equipo_integrantes [label="equipo_integrantes\nPK  proyecto_id, equipo_id, usuario_id", fillcolor="#e8f6ef"];
+  equipos [label="equipos\nPK  proyecto_id, id", fillcolor="#e8f6ef"];
+  estados [label="estados\nPK  codigo", fillcolor="#fff4de"];
+  historial_tareas [label="historial_tareas\nPK  id", fillcolor="#edf1f5"];
+  integrantes [label="integrantes\nPK  proyecto_id, usuario_id", fillcolor="#e8f6ef"];
+  notificaciones [label="notificaciones\nPK  id", fillcolor="#fff4de"];
+  prioridades [label="prioridades\nPK  codigo", fillcolor="#fff4de"];
+  proyectos [label="proyectos\nPK  id", fillcolor="#e8f6ef"];
+  roles [label="roles\nPK  codigo", fillcolor="#e4f4fb"];
+  sesiones [label="sesiones\nPK  id", fillcolor="#e4f4fb"];
+  tareas [label="tareas\nPK  id", fillcolor="#fff4de"];
+  taskflow_migraciones [label="taskflow_migraciones\nPK  version", fillcolor="#edf1f5"];
+  usuarios [label="usuarios\nPK  id", fillcolor="#e4f4fb"];
+  bitacora_actividades -> usuarios [tooltip="actor_id → id", style=dashed];
+  bitacora_actividades -> proyectos [tooltip="proyecto_id → id", style=dashed];
+  comentarios -> usuarios [tooltip="autor_id → id"];
+  comentarios -> tareas [tooltip="tarea_id → id"];
+  equipo_integrantes -> equipos [tooltip="proyecto_id, equipo_id → proyecto_id, id"];
+  equipo_integrantes -> integrantes [tooltip="proyecto_id, usuario_id → proyecto_id, usuario_id"];
+  equipos -> proyectos [tooltip="proyecto_id → id"];
+  historial_tareas -> usuarios [tooltip="actor_id → id", style=dashed];
+  historial_tareas -> estados [tooltip="estado_anterior → codigo", style=dashed];
+  historial_tareas -> estados [tooltip="estado_nuevo → codigo", style=dashed];
+  historial_tareas -> tareas [tooltip="tarea_id → id"];
+  integrantes -> proyectos [tooltip="proyecto_id → id"];
+  integrantes -> usuarios [tooltip="usuario_id → id"];
+  notificaciones -> tareas [tooltip="tarea_id → id"];
+  notificaciones -> usuarios [tooltip="usuario_id → id"];
+  sesiones -> usuarios [tooltip="usuario_id → id"];
+  tareas -> integrantes [tooltip="proyecto_id, responsable_id → proyecto_id, usuario_id", style=dashed];
+  tareas -> estados [tooltip="estado_codigo → codigo"];
+  tareas -> prioridades [tooltip="prioridad_codigo → codigo"];
+  tareas -> proyectos [tooltip="proyecto_id → id"];
+  usuarios -> roles [tooltip="rol_codigo → codigo"];
+  proyectos -> integrantes [tooltip="id, lider_id → proyecto_id, usuario_id (diferida)", constraint=false, color="#9a5624"];
+  {rank=same; roles; estados; prioridades;}
+}

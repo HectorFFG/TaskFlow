@@ -1,0 +1,40 @@
+{
+  "name": "taskflow-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch src/servidor.js",
+    "start": "node --env-file-if-exists=.env src/servidor.js",
+    "test": "pwsh -NoProfile -File ../database/pruebas/ejecutar-aislado.ps1 -Suite api",
+    "test:api": "node --test --test-concurrency=1 tests/api.test.js tests/trabajo.test.js tests/estadisticas.test.js",
+    "test:postman": "node tests/postman.js",
+    "admin:provisionar": "node --env-file-if-exists=.env scripts/provisionar-admin.js",
+    "db:verificar": "node --env-file-if-exists=.env scripts/verificar-db.js",
+    "db:demo-hash": "node --env-file-if-exists=.env scripts/generar-hash-demo.js",
+    "test:db": "node --env-file-if-exists=.env --test ../database/pruebas/integridad.test.js"
+  },
+  "dependencies": {
+    "bcrypt": "6.0.0",
+    "cors": "2.8.6",
+    "dejavu-fonts-ttf": "2.37.3",
+    "exceljs": "4.4.0",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.5",
+    "express-validator": "7.3.2",
+    "helmet": "8.3.0",
+    "jsonwebtoken": "9.0.3",
+    "pdfkit": "0.21.0",
+    "pg": "8.23.1"
+  },
+  "overrides": {
+    "exceljs": { "uuid": "11.1.1" }
+  },
+  "devDependencies": {
+    "postman-cli": "1.95.0",
+    "supertest": "7.3.2"
+  }
+}

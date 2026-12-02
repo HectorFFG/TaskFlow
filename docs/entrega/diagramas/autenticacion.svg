@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 413" role="img" aria-label="Flujo de autenticación">
+<defs><marker id="flecha" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 z" fill="#237695"/></marker></defs>
+<rect width="980" height="413" fill="#ffffff"/>
+<g font-family="Segoe UI,Arial,sans-serif"><text x="26" y="38" font-size="26" fill="#132e42" font-weight="700">Flujo de autenticación</text>
+<text x="27" y="62" font-size="14" fill="#324d61">Inicio, autorización de solicitudes y salida</text>
+<path d="M229,154 L267,154" fill="none" stroke="#237695" stroke-width="2" marker-end="url(#flecha)"/>
+<path d="M472,154 L508,154" fill="none" stroke="#237695" stroke-width="2" marker-end="url(#flecha)"/>
+<path d="M713,154 L751,154" fill="none" stroke="#237695" stroke-width="2" marker-end="url(#flecha)"/>
+<path d="M853.5,202 L853.5,268" fill="none" stroke="#237695" stroke-width="2" marker-end="url(#flecha)"/>
+<path d="M751,317 L713,317" fill="none" stroke="#237695" stroke-width="2" marker-end="url(#flecha)"/>
+<path d="M508,317 L472,317" fill="none" stroke="#237695" stroke-width="2" marker-end="url(#flecha)"/>
+<path d="M267,317 L229,317" fill="none" stroke="#237695" stroke-width="2" marker-end="url(#flecha)"/>
+<g><rect x="24" y="106" width="205" height="96" rx="10" fill="#edf5fa" stroke="#abc1d0"/><text x="37" y="131" fill="#132e42" font-size="17" font-weight="700">1 · Navegador</text><text x="37" y="152" fill="#324d61" font-size="13">POST /auth/login</text><text x="37" y="169" fill="#324d61" font-size="13">Correo y contraseña</text></g>
+<g><rect x="267" y="106" width="205" height="96" rx="10" fill="#edf5fa" stroke="#abc1d0"/><text x="280" y="131" fill="#132e42" font-size="17" font-weight="700">2 · Ruta de sesión</text><text x="280" y="152" fill="#324d61" font-size="13">Filtra intentos y valida</text><text x="280" y="169" fill="#324d61" font-size="13">Controlador llama a auth</text></g>
+<g><rect x="508" y="106" width="205" height="96" rx="10" fill="#edf5fa" stroke="#abc1d0"/><text x="521" y="131" fill="#132e42" font-size="17" font-weight="700">3 · Servicio auth</text><text x="521" y="152" fill="#324d61" font-size="13">Cuenta activa y bcrypt</text><text x="521" y="169" fill="#324d61" font-size="13">Compara con hash</text></g>
+<g><rect x="751" y="106" width="205" height="96" rx="10" fill="#edf5fa" stroke="#abc1d0"/><text x="764" y="131" fill="#132e42" font-size="17" font-weight="700">4 · Emisión</text><text x="764" y="152" fill="#324d61" font-size="13">Persiste sesión y auditoría</text><text x="764" y="169" fill="#324d61" font-size="13">Firma JWT HS256</text></g>
+<g><rect x="751" y="268" width="205" height="98" rx="10" fill="#edf5fa" stroke="#abc1d0"/><text x="764" y="293" fill="#132e42" font-size="17" font-weight="700">5 · Solicitud futura</text><text x="764" y="314" fill="#324d61" font-size="13">Authorization: Bearer</text><text x="764" y="331" fill="#324d61" font-size="13">Token de 15 minutos</text></g>
+<g><rect x="508" y="268" width="205" height="98" rx="10" fill="#edf5fa" stroke="#abc1d0"/><text x="521" y="293" fill="#132e42" font-size="17" font-weight="700">6 · Autorización</text><text x="521" y="314" fill="#324d61" font-size="13">Valida firma y expiración</text><text x="521" y="331" fill="#324d61" font-size="13">Consulta sesión y cuenta</text></g>
+<g><rect x="267" y="268" width="205" height="98" rx="10" fill="#edf5fa" stroke="#abc1d0"/><text x="280" y="293" fill="#132e42" font-size="17" font-weight="700">7 · Acción autorizada</text><text x="280" y="314" fill="#324d61" font-size="13">Comprueba rol y ámbito</text><text x="280" y="331" fill="#324d61" font-size="13">Luego ejecuta la ruta</text></g>
+<g><rect x="24" y="268" width="205" height="98" rx="10" fill="#edf5fa" stroke="#abc1d0"/><text x="37" y="293" fill="#132e42" font-size="17" font-weight="700">8 · Cierre de sesión</text><text x="37" y="314" fill="#324d61" font-size="13">POST /auth/logout</text><text x="37" y="331" fill="#324d61" font-size="13">Revoca la sesión en la BD</text></g>
+</g></svg>

@@ -1,0 +1,554 @@
+{
+  "info": {
+    "name": "TaskFlow · Fase 6",
+    "description": "Indicadores, filtros, permisos y exportaciones sobre datos ficticios del clúster de pruebas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000/api/v1"
+    },
+    {
+      "key": "correoAdmin",
+      "value": ""
+    },
+    {
+      "key": "correoLider",
+      "value": ""
+    },
+    {
+      "key": "correoColaborador",
+      "value": ""
+    },
+    {
+      "key": "claveDemo",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenLider",
+      "value": ""
+    },
+    {
+      "key": "tokenColaborador",
+      "value": ""
+    },
+    {
+      "key": "huella",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Ingreso Admin",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"correo\":\"{{correoAdmin}}\",\"contrasena\":\"{{claveDemo}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"tokenAdmin\",pm.response.json().datos.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ingreso Lider",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"correo\":\"{{correoLider}}\",\"contrasena\":\"{{claveDemo}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"tokenLider\",pm.response.json().datos.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ingreso Colaborador",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"correo\":\"{{correoColaborador}}\",\"contrasena\":\"{{claveDemo}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"tokenColaborador\",pm.response.json().datos.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Indicadores globales",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/dashboard",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Los tres estados coinciden con el total\", () => { const i=pm.response.json().datos.indicadores; pm.expect(i.tareas).to.eql(i.pendientes+i.enProceso+i.finalizadas); pm.expect(i.vencidas).to.be.at.most(i.tareas); });",
+              "pm.test(\"Las series y la distribución están disponibles\", () => { const d=pm.response.json().datos; pm.expect(d.finalizadasPorSemana.length).to.eql(8); pm.expect(d.prioridades.length).to.eql(4); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filtrar estado del proyecto",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/20000000-0000-4000-8000-000000000001/dashboard?estado=pendiente",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenLider}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Solo tareas pendientes\", () => { const i=pm.response.json().datos.indicadores; pm.expect(i.tareas).to.eql(i.pendientes); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Proyecto sin tareas",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/20000000-0000-4000-8000-000000000003/dashboard",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenLider}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Avance 0 %\", () => pm.expect(pm.response.json().datos.indicadores.avance).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Proyecto ajeno",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/20000000-0000-4000-8000-000000000002/dashboard",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenColaborador}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reporte global bloqueado a líder",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reportes/tareas.pdf",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenLider}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reporte bloqueado a colaborador",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/20000000-0000-4000-8000-000000000001/reportes/tareas",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenColaborador}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vista previa · Estado de proyectos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/20000000-0000-4000-8000-000000000001/reportes/proyectos?limite=2",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenLider}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Vista previa tipada y paginada\", () => { const r=pm.response.json(); pm.expect(r.datos.titulo).to.eql(\"Estado de proyectos\"); pm.expect(r.datos.filas.length).to.be.at.most(2); pm.expect(r.datos.columnas.length).to.be.above(2); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vista previa · Detalle de tareas",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/20000000-0000-4000-8000-000000000001/reportes/tareas?limite=2",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenLider}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Vista previa tipada y paginada\", () => { const r=pm.response.json(); pm.expect(r.datos.titulo).to.eql(\"Detalle de tareas\"); pm.expect(r.datos.filas.length).to.be.at.most(2); pm.expect(r.datos.columnas.length).to.be.above(2); });",
+              "pm.collectionVariables.set(\"huella\",pm.response.json().datos.huella);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vista previa · Tareas vencidas",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/20000000-0000-4000-8000-000000000001/reportes/vencidas?limite=2",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenLider}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Vista previa tipada y paginada\", () => { const r=pm.response.json(); pm.expect(r.datos.titulo).to.eql(\"Tareas vencidas\"); pm.expect(r.datos.filas.length).to.be.at.most(2); pm.expect(r.datos.columnas.length).to.be.above(2); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vista previa · Productividad de equipos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/20000000-0000-4000-8000-000000000001/reportes/productividad?limite=2",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenLider}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Vista previa tipada y paginada\", () => { const r=pm.response.json(); pm.expect(r.datos.titulo).to.eql(\"Productividad de equipos\"); pm.expect(r.datos.filas.length).to.be.at.most(2); pm.expect(r.datos.columnas.length).to.be.above(2); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vista previa · Resumen general",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/20000000-0000-4000-8000-000000000001/reportes/resumen?limite=2",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenLider}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Vista previa tipada y paginada\", () => { const r=pm.response.json(); pm.expect(r.datos.titulo).to.eql(\"Resumen general\"); pm.expect(r.datos.filas.length).to.be.at.most(2); pm.expect(r.datos.columnas.length).to.be.above(2); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Descargar PDF",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/20000000-0000-4000-8000-000000000001/reportes/tareas.pdf?huella={{huella}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenLider}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Respuesta PDF adjunta\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"taskflow-tareas.pdf\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Descargar XLSX",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/20000000-0000-4000-8000-000000000001/reportes/tareas.xlsx?huella={{huella}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenLider}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Respuesta XLSX adjunta\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"spreadsheetml.sheet\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"taskflow-tareas.xlsx\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rechazar huella de otra vista",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/20000000-0000-4000-8000-000000000001/reportes/tareas.pdf?estado=pendiente&huella={{huella}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenLider}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"La API requiere una vista previa nueva\", () => pm.expect(pm.response.json().codigo).to.eql(\"REPORTE_ACTUALIZADO\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

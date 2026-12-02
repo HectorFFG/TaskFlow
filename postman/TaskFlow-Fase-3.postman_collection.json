@@ -1,0 +1,762 @@
+{
+  "info": {
+    "name": "TaskFlow · Fase 3",
+    "description": "Ejecuta flujos que crean, cambian y desactivan una cuenta ficticia. Usa únicamente el clúster local aislado de pruebas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000/api/v1"
+    },
+    {
+      "key": "correoAdmin",
+      "value": ""
+    },
+    {
+      "key": "correoColaborador",
+      "value": ""
+    },
+    {
+      "key": "claveDemo",
+      "value": ""
+    },
+    {
+      "key": "claveNueva",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenColaborador",
+      "value": ""
+    },
+    {
+      "key": "tokenNueva",
+      "value": ""
+    },
+    {
+      "key": "correoNueva",
+      "value": ""
+    },
+    {
+      "key": "usuarioId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Diagnóstico",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/salud",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Estado operativo sin detalles internos', () => pm.expect(pm.response.json().datos).to.deep.equal({estado:'operativo'}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login administrador",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{correoAdmin}}\",\n  \"contrasena\": \"{{claveDemo}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const datos = pm.response.json().datos;",
+              "pm.test('Sesión Bearer de 900 segundos', () => pm.expect(datos.expiraEnSegundos).to.equal(900));",
+              "pm.collectionVariables.set('tokenAdmin', datos.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Perfil administrador",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('El perfil devuelve rol administrador', () => pm.expect(pm.response.json().datos.rol).to.equal('administrador'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catálogo de roles",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/roles",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Tres roles', () => pm.expect(pm.response.json().datos).to.have.lengthOf(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login colaborador",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{correoColaborador}}\",\n  \"contrasena\": \"{{claveDemo}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('tokenColaborador', pm.response.json().datos.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Colaborador sin acceso administrativo",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/usuarios",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenColaborador}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('Denegación tipificada', () => pm.expect(pm.response.json().codigo).to.equal('ACCESO_DENEGADO'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crear cuenta de demostración",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cuenta Postman\",\n  \"correo\": \"{{correoNueva}}\",\n  \"contrasena\": \"{{claveDemo}}\",\n  \"rol\": \"colaborador\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('correoNueva', 'coleccion-' + pm.variables.replaceIn('{{$guid}}') + '@demo.taskflow.test');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const usuario = pm.response.json().datos;",
+              "pm.collectionVariables.set('usuarioId', usuario.id);",
+              "pm.test('Proyección sin hash', () => pm.expect(usuario).not.to.have.property('contrasena_hash'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar cuenta creada",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/usuarios/{{usuarioId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('ID coincide', () => pm.expect(pm.response.json().datos.id).to.equal(pm.collectionVariables.get('usuarioId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listar y filtrar",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/usuarios?buscar=Cuenta%20Postman&activo=true&pagina=1&limite=2",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Paginación y filtro', () => pm.expect(pm.response.json().paginacion.limite).to.equal(2));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Editar nombre",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/usuarios/{{usuarioId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cuenta Editada Postman\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Nombre actualizado', () => pm.expect(pm.response.json().datos.nombre).to.equal('Cuenta Editada Postman'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Asignar rol líder",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/usuarios/{{usuarioId}}/rol",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rol\": \"lider\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Rol líder', () => pm.expect(pm.response.json().datos.rol).to.equal('lider'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login de la cuenta creada",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{correoNueva}}\",\n  \"contrasena\": \"{{claveDemo}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('tokenNueva', pm.response.json().datos.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cambiar contraseña propia",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/auth/contrasena",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenNueva}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"contrasenaActual\": \"{{claveDemo}}\",\n  \"contrasenaNueva\": \"{{claveNueva}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Token revocado por cambio de contraseña",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenNueva}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Desactivar cuenta",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/usuarios/{{usuarioId}}/activacion",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"activo\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Cuenta desactivada', () => pm.expect(pm.response.json().datos.activo).to.equal(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reactivar cuenta",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/usuarios/{{usuarioId}}/activacion",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"activo\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Cuenta reactivada', () => pm.expect(pm.response.json().datos.activo).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eliminar de forma lógica",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/usuarios/{{usuarioId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cuenta histórica consultable",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/usuarios/{{usuarioId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('La cuenta permanece desactivada', () => pm.expect(pm.response.json().datos.activo).to.equal(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cerrar sesión de administrador",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/logout",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rechazar sesión cerrada",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.collectionVariables.unset('tokenAdmin');",
+              "pm.collectionVariables.unset('tokenColaborador');",
+              "pm.collectionVariables.unset('tokenNueva');",
+              "pm.collectionVariables.unset('correoNueva');",
+              "pm.collectionVariables.unset('usuarioId');"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
