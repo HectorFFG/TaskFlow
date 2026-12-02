@@ -75,5 +75,7 @@ function tarjeta(ctx, tarea, nombres, arrastrar, activa, gestiona) {
       responsable), fechaTarea(tarea)),
     lista?.total > 0 && el("span", { class: "kanban-subtareas" }, icono("list-check"),
       `${lista.completadas}/${lista.total} subtareas completadas`),
+    tarea.totalAdjuntos > 0 && el("span", { class: "kanban-adjuntos" }, icono("paperclip"),
+      `${tarea.totalAdjuntos} ${tarea.totalAdjuntos === 1 ? "adjunto" : "adjuntos"}`),
     activa && boton("Cambiar estado", () => dialogoEstado(ctx, tarea, gestiona), { clase: "btn btn-sm btn-outline-light mover-boton", simbolo: "arrow-left-right" }));
 }

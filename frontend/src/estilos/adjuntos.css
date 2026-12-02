@@ -1,0 +1,21 @@
+.adjuntos { display: grid; gap: 1rem; }
+.adjuntos-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .55rem .85rem; padding: .85rem; border: 1px solid var(--borde); border-radius: .65rem; background: var(--tarjeta); }
+.adjuntos-form > button { margin-top: 1.58rem; }
+.adjuntos-form :is(.adjuntos-seleccion, .adjuntos-error, .adjuntos-estado) { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; }
+.adjuntos-estado { color: var(--suave); }
+.adjuntos-estado progress { margin-inline-end: .5rem; vertical-align: middle; max-width: 40%; }
+.adjuntos-lista { padding: 0; margin: 0; list-style: none; border: 1px solid var(--borde); border-radius: .65rem; }
+.adjuntos-fila { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1rem; padding: .8rem; }
+.adjuntos-fila + .adjuntos-fila { border-top: 1px solid var(--borde); }
+.adjuntos-meta { display: flex; align-items: start; gap: .65rem; min-width: 0; overflow-wrap: anywhere; }
+.adjuntos-meta > i { font-size: 1.2rem; color: var(--azul); }
+.adjuntos-meta small { display: block; color: var(--suave); }
+.adjuntos-vista { width: min(760px, calc(100vw - 28px)); overflow-wrap: anywhere; }
+.adjuntos-vista img { display: block; margin: .85rem auto; max-width: calc(100% - 1.7rem); max-height: 68vh; object-fit: contain; }
+.adjuntos-vista .acciones { justify-content: end; padding: 0 .85rem .85rem; }
+.kanban-adjuntos { display: flex; align-items: center; gap: .4rem; color: var(--suave); font-size: .78rem; }
+
+@media (max-width: 520px) {
+  .adjuntos-form { grid-template-columns: minmax(0, 1fr); }
+  .adjuntos-form > button { margin: 0; justify-self: start; }
+}

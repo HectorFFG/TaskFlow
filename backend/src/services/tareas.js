@@ -1,5 +1,6 @@
 import * as tareas from "../models/tareas.js";
 import { resumenPorTarea } from "../models/subtareas.js";
+import { conteosPorTarea } from "../models/adjuntos.js";
 import { enTransaccion } from "../config/postgres.js";
 import { comprobarAmbito } from "../middlewares/autorizacion.js";
 import { obtenerMiembro } from "../models/equipos.js";
@@ -40,8 +41,13 @@ export function tablero(pool, actor, proyectoId, entrada) {
       columnas.push({ estado, tareas: datos, paginacion });
     }
     const tarjetas = columnas.flatMap((columna) => columna.tareas);
-    const resumen = await resumenPorTarea(db, tarjetas.map((tarea) => tarea.id));
-    for (const tarea of tarjetas) tarea.resumenSubtareas = resumen.get(tarea.id) ?? { total: 0, completadas: 0 };
+    const ids = tarjetas.map((tarea) => tarea.id);
+    const resumen = await resumenPorTarea(db, ids);
+    const adjuntos = await conteosPorTarea(db, ids);
+    for (const tarea of tarjetas) {
+      tarea.resumenSubtareas = resumen.get(tarea.id) ?? { total: 0, completadas: 0 };
+      tarea.totalAdjuntos = adjuntos.get(tarea.id) ?? 0;
+    }
     return { columnas };
   }, { lecturaConsistente: true });
 }

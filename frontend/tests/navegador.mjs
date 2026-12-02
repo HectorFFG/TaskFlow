@@ -12,6 +12,7 @@ import { crearPool } from "../../backend/src/config/postgres.js";
 import { claveDemo, configPruebas, confirmarAislamiento, correoDemo } from "../../backend/tests/soporte.js";
 import { verificarGantt } from "./gantt-navegador.mjs";
 import { verificarSubtareas } from "./subtareas-navegador.mjs";
+import { verificarAdjuntos } from "./adjuntos-navegador.mjs";
 
 const frontend = fileURLToPath(new URL("../", import.meta.url));
 const canal = process.env.TASKFLOW_NAVEGADOR || "msedge";
@@ -82,7 +83,7 @@ async function guardar(page, archivo) {
   if (await cierre.isVisible()) await cierre.click();
   await page.screenshot({ path: resolve(evidencia, archivo + ".png"), animations: "disabled",
     fullPage: ["03-inicio-escritorio", "06-tarea-historial", "10-dashboard-proyecto", "12-dashboard-movil", "17-gantt-movil",
-      "18-subtareas-escritorio", "19-subtareas-movil"].includes(archivo) });
+      "18-subtareas-escritorio", "19-subtareas-movil", "20-adjuntos-escritorio", "21-adjuntos-movil"].includes(archivo) });
   capturas++;
 }
 
@@ -567,6 +568,7 @@ try {
   await verificarAvance(admin);
   await verificarGantt({ admin, lider, colab, base, pool, paso, accesibilidad, guardar });
   await verificarSubtareas({ lider, colab, base, pool, paso, accesibilidad, guardar });
+  await verificarAdjuntos({ lider, colab, base, paso, accesibilidad, guardar });
   await admin.locator(".cuenta summary").click();
   await link(admin, "Mi perfil").click();
   await visible(encabezado(admin, "Mi perfil"));

@@ -24,6 +24,9 @@
 | Consultar subtareas | Global | Dirigidos | Solo en tarea propia asignada | — |
 | Crear, editar, ordenar y retirar subtareas | Tarea y proyecto activos | Tarea y proyecto activos dirigidos | — | — |
 | Completar o reabrir subtareas | Tarea y proyecto activos | Tarea y proyecto activos dirigidos | Tarea activa propia asignada en proyecto activo | — |
+| Consultar, previsualizar o descargar adjuntos | Global | Dirigidos | Solo en tarea activa propia asignada | — |
+| Cargar adjuntos | Tarea y proyecto activos | Tarea y proyecto activos dirigidos | Tarea activa propia asignada en proyecto activo | — |
+| Retirar adjuntos | Tarea y proyecto activos | Tarea y proyecto activos dirigidos | Carga propia de una tarea activa propia asignada en proyecto activo | — |
 | Crear y editar campos de tarea, asignar o reasignar | Global | Dirigidos | — | — |
 | Planificar fechas de una tarea activa desde Gantt | Proyecto activo | Proyecto activo dirigido | — | — |
 | Cambiar estado o reabrir tarea | Global | Dirigidos | Solo tarea propia asignada | — |

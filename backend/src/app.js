@@ -8,6 +8,8 @@ import { rutasAuth } from "./routes/auth.js";
 import { rutasUsuarios } from "./routes/usuarios.js";
 import { rutasTrabajo } from "./routes/trabajo.js";
 import { rutasEstadisticas } from "./routes/estadisticas.js";
+import { rutasAdjuntos } from "./routes/adjuntos.js";
+import { crearAlmacenAdjuntos } from "./services/almacen-adjuntos.js";
 import { crearAutenticacion } from "./services/auth.js";
 import { ErrorHttp, recursoAusente, responder } from "./utils/http.js";
 
@@ -15,6 +17,7 @@ export async function crearApp({ pool, config, registrar = (dato) => console.err
   const app = express();
   const origenes = new Set(config.origenes);
   const auth = await crearAutenticacion(pool, config.jwt);
+  const almacen = await crearAlmacenAdjuntos(config.adjuntos.directorio);
   const limites = crearLimites(config);
 
   app.disable("x-powered-by");
@@ -53,6 +56,7 @@ export async function crearApp({ pool, config, registrar = (dato) => console.err
   app.use("/api/v1/auth", rutasAuth(auth, limites));
   app.use("/api/v1", rutasUsuarios(pool, auth));
   app.use("/api/v1", rutasTrabajo(pool, auth));
+  app.use("/api/v1", rutasAdjuntos(pool, auth, almacen, config.adjuntos, registrar));
   app.use("/api/v1", rutasEstadisticas(pool, auth));
   app.use((_req, _res, next) => next(recursoAusente()));
   app.use(manejarErrores(registrar));

@@ -1,0 +1,275 @@
+{
+  "info": {
+    "name": "TaskFlow · Fase 12 · Adjuntos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Ejecuta el flujo local con un PDF sintético generado en una carpeta temporal."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000/api/v1"
+    },
+    {
+      "key": "correoLider",
+      "value": ""
+    },
+    {
+      "key": "claveDemo",
+      "value": ""
+    },
+    {
+      "key": "tokenLider",
+      "value": ""
+    },
+    {
+      "key": "adjuntoId",
+      "value": ""
+    },
+    {
+      "key": "proyectoId",
+      "value": "20000000-0000-4000-8000-000000000001"
+    },
+    {
+      "key": "tareaId",
+      "value": "50000000-0000-4000-8000-000000000005"
+    }
+  ],
+  "item": [
+    {
+      "name": "Ingreso de líder",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"correo\":\"{{correoLider}}\",\"contrasena\":\"{{claveDemo}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"tokenLider\", pm.response.json().datos.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cargar PDF sintético",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/adjuntos",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "archivos",
+              "type": "file",
+              "contentType": "application/pdf",
+              "src": "adjunto-qa.pdf"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"adjuntoId\", pm.response.json().datos[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar metadatos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/adjuntos/{{adjuntoId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"MIME comprobado\", () => pm.expect(pm.response.json().datos.mime).to.eql(\"application/pdf\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listar archivos de la tarea",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/adjuntos",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Archivo presente\", () => pm.expect(pm.response.json().datos.archivos.map(x => x.id)).to.include(pm.collectionVariables.get(\"adjuntoId\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Descargar con autenticación",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/adjuntos/{{adjuntoId}}/descarga",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Descarga forzada\", () => pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.match(/^attachment;/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Denegar descarga sin sesión",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/adjuntos/{{adjuntoId}}/descarga",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rechazar vista de PDF",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/adjuntos/{{adjuntoId}}/vista",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 415\", () => pm.response.to.have.status(415));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retirar el archivo",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/adjuntos/{{adjuntoId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar archivo eliminado",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/adjuntos/{{adjuntoId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

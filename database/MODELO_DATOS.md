@@ -1,6 +1,6 @@
 # Modelo relacional y diccionario
 
-TaskFlow usa 15 tablas de dominio más `taskflow_migraciones`, exclusiva del instalador. El diagrama de Fase 2 se conserva como [editable](modelo.drawio) y [exportación](modelo.svg). Las ampliaciones se detallan en el diccionario y las migraciones 5 a 7.
+TaskFlow usa 16 tablas de dominio más `taskflow_migraciones`, exclusiva del instalador. El diagrama de Fase 2 se conserva como [editable](modelo.drawio) y [exportación](modelo.svg). Las ampliaciones se detallan en el diccionario y las migraciones 5 a 8.
 
 ## Modelo y cardinalidades
 
@@ -20,6 +20,8 @@ TaskFlow usa 15 tablas de dominio más `taskflow_migraciones`, exclusiva del ins
 | prioridades → tareas | 1 | 0..N | prioridad_codigo |
 | tareas → comentarios / historial | 1 | 0..N | tarea_id |
 | tareas → subtareas | 1 | 0..N | tarea_id |
+| tareas → archivos_adjuntos | 1 | 0..N | tarea_id |
+| usuarios → archivos_adjuntos | 1 | 0..N | autor_id |
 | usuarios → subtareas | 1 por creación, 0..1 por cumplimiento vigente | 0..N | creada_por_id, completada_por_id |
 | tareas → notificaciones | 1 | 0..N | tarea_id |
 | usuarios → notificaciones (destinatario) | 1 | 0..N | usuario_id |
@@ -45,6 +47,7 @@ Los identificadores de entidades son UUID. Los de eventos son enteros grandes ge
 | `equipo_integrantes` | PK con `proyecto_id, equipo_id, usuario_id` UUID. Dos FK compuestas, una al equipo y otra a la membresía del proyecto. `retirado_en? timestamptz` y timestamps de creación/actualización. |
 | `tareas` | `id UUID PK`, `proyecto_id UUID FK`, `responsable_id? UUID` con FK compuesta al integrante, `estado_codigo text FK` con valor inicial pendiente, `prioridad_codigo text FK` con valor inicial media, `titulo text` de 1–120 caracteres, `descripcion? text` hasta 2000, `fecha_inicio? date`, `fecha_vencimiento? date`, `finalizada_en?, archivada_en?, eliminada_en? timestamptz`, `posicion int`, `posicion_activa? int` generada, `version int` y timestamps de creación/actualización. |
 | `subtareas` | `id UUID PK`, `tarea_id UUID FK`, `titulo text`, `descripcion? text`, `posicion? int`, `creada_por_id UUID FK`, `completada_por_id? UUID FK`, `completada_en? timestamptz`, `eliminado_en? timestamptz`, `version int` y timestamps de creación/actualización. El estado de cumplimiento se deriva de `completada_en`. |
+| `archivos_adjuntos` | `id UUID PK`, `tarea_id UUID FK`, `autor_id UUID FK`, `nombre text`, `clave UUID UQ`, `mime text`, `bytes int`, `sha256 text`, `creado_en timestamptz` y `eliminado_en? timestamptz`. El contenido se guarda fuera de PostgreSQL. |
 | `comentarios` | `id UUID PK`, `tarea_id UUID FK`, `autor_id UUID FK`, `texto text` de 1–2000 caracteres, `eliminado_en? timestamptz` y timestamps de creación/actualización. |
 | `historial_tareas` | `id bigint PK generado`, `tarea_id UUID FK`, `actor_id? UUID FK`, `accion text`, `estado_anterior? text FK`, `estado_nuevo? text FK`, `cambios jsonb` como objeto de diferencias, `ocurrido_en timestamptz`. |
 | `notificaciones` | `id UUID PK`, `usuario_id UUID FK`, `tarea_id UUID FK`, `tipo text` (asignacion/estado/cambio), `creada_en timestamptz`, `leida_en? timestamptz`. |

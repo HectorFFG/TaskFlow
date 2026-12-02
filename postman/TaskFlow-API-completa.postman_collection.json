@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "TaskFlow · API completa",
-    "description": "Las 74 operaciones documentadas. Define los IDs y las variables en una sesión local de Postman. Usa las colecciones por fase para las regresiones automatizadas.",
+    "description": "Las 77 operaciones documentadas. Configura los IDs y variables en una sesión local. Usa las colecciones por fase para las regresiones automatizadas.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -87,6 +87,11 @@
     },
     {
       "key": "subtareaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adjuntoId",
       "value": "",
       "type": "string"
     }
@@ -17958,6 +17963,69 @@
               }
             ],
             "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas/{{subtareaId}}?version={{version}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Archivos adjuntos",
+      "item": [
+        {
+          "name": "GET Listar archivos adjuntos",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/adjuntos",
+            "description": "Administración, dirección del proyecto o responsable de la tarea activa. Los recursos fuera de ámbito devuelven 404."
+          }
+        },
+        {
+          "name": "POST Cargar archivos adjuntos",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/adjuntos",
+            "description": "Administración, dirección del proyecto o responsable de la tarea. Requiere tarea y proyecto activos. El lote se confirma como unidad.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "archivos",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Consultar metadatos de adjunto",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/adjuntos/{{adjuntoId}}",
+            "description": "Administración, dirección del proyecto o responsable de la tarea activa. Los recursos fuera de ámbito devuelven 404."
+          }
+        },
+        {
+          "name": "GET Descargar adjunto",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/adjuntos/{{adjuntoId}}/descarga",
+            "description": "Administración, dirección del proyecto o responsable de la tarea activa. Los recursos fuera de ámbito devuelven 404. Devuelve una descarga y registra el acceso autorizado."
+          }
+        },
+        {
+          "name": "GET Visualizar imagen adjunta",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/adjuntos/{{adjuntoId}}/vista",
+            "description": "Administración, dirección del proyecto o responsable de la tarea activa. Los recursos fuera de ámbito devuelven 404. Devuelve solo PNG, JPEG o WEBP."
+          }
+        },
+        {
+          "name": "DELETE Eliminar adjunto",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/adjuntos/{{adjuntoId}}",
+            "description": "Administración, dirección del proyecto o responsable de la tarea. Requiere tarea y proyecto activos. Si eres miembro ordinario, solo puedes retirar tus cargas."
           }
         }
       ]

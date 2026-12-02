@@ -3,7 +3,7 @@
 Esquema de entrega · PostgreSQL 18.7 · conexión habitual como `proyecto6_app` a `proyecto6_dev`.
 
 - [Diccionario físico y modelo relacional definitivo](../docs/entrega/DICCIONARIO.md)
-- ER base hasta la versión 6 ([SVG](../docs/entrega/diagramas/modelo-er-general.svg) · [diagrams.net](../docs/entrega/diagramas/modelo-er.drawio) · [Graphviz](../docs/entrega/diagramas/modelo-er.dot)). La extensión de la versión 7 está en [el modelo de subtareas](../docs/SUBTAREAS.md#modelo-y-persistencia).
+- ER base hasta la versión 6 ([SVG](../docs/entrega/diagramas/modelo-er-general.svg) · [diagrams.net](../docs/entrega/diagramas/modelo-er.drawio) · [Graphviz](../docs/entrega/diagramas/modelo-er.dot)). Extensiones para [subtareas](../docs/SUBTAREAS.md#modelo-y-persistencia) y [adjuntos](../docs/ADJUNTOS.md#almacenamiento-y-recuperación).
 - [Notas de diseño y modelo relacional](MODELO_DATOS.md)
 - Diagrama de Fase 2, [editable](modelo.drawio) y [SVG](modelo.svg)
 - [Pruebas reproducibles](pruebas/integridad.test.js)
@@ -22,6 +22,7 @@ Esquema de entrega · PostgreSQL 18.7 · conexión habitual como `proyecto6_app`
 | `migraciones/005_orden_kanban.sql` | Persistir posiciones por columna, extender la vista de tareas y aplicar unicidad Unicode de nombres de equipo |
 | `migraciones/006_notificaciones.sql` | Persistir avisos de tarea por destinatario y fecha de lectura |
 | `migraciones/007_subtareas.sql` | Crear las subtareas con referencias, orden, cumplimiento y baja lógica |
+| `migraciones/008_archivos_adjuntos.sql` | Crear metadatos de adjuntos con referencias, MIME permitido, tamaño y huella SHA-256 |
 | `semillas/002_demostracion.sql` | Insertar datos ficticios en una única transacción usando un hash bcrypt recibido en memoria |
 | `consultas/verificar.sql`, `consultas/seguimiento.sql` | Inspeccionar estructura y consultar avance, productividad, plazos, prioridades, historia y serie semanal |
 
