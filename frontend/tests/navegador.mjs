@@ -10,6 +10,7 @@ import { preview } from "vite";
 import { crearApp } from "../../backend/src/app.js";
 import { crearPool } from "../../backend/src/config/postgres.js";
 import { claveDemo, configPruebas, confirmarAislamiento, correoDemo } from "../../backend/tests/soporte.js";
+import { verificarGantt } from "./gantt-navegador.mjs";
 
 const frontend = fileURLToPath(new URL("../", import.meta.url));
 const canal = process.env.TASKFLOW_NAVEGADOR || "msedge";
@@ -79,7 +80,7 @@ async function guardar(page, archivo) {
   const cierre = boton(page.locator("#avisos"), "Cerrar");
   if (await cierre.isVisible()) await cierre.click();
   await page.screenshot({ path: resolve(evidencia, archivo + ".png"), animations: "disabled",
-    fullPage: ["03-inicio-escritorio", "06-tarea-historial", "10-dashboard-proyecto", "12-dashboard-movil"].includes(archivo) });
+    fullPage: ["03-inicio-escritorio", "06-tarea-historial", "10-dashboard-proyecto", "12-dashboard-movil", "17-gantt-movil"].includes(archivo) });
   capturas++;
 }
 
@@ -561,6 +562,7 @@ try {
   paso("Preferencia de tema claro persiste separada de la sesión");
 
   await verificarAvance(admin);
+  await verificarGantt({ admin, lider, colab, base, pool, paso, accesibilidad, guardar });
   await admin.locator(".cuenta summary").click();
   await link(admin, "Mi perfil").click();
   await visible(encabezado(admin, "Mi perfil"));

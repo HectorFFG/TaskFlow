@@ -15,12 +15,14 @@ import { actividad, calendario, notificaciones, auditoria } from "./vistas/perso
 import { activarTemaGuardado, cambiarTema, etiquetaTema } from "./tema.js";
 const estadisticas = async (ctx) => (await import("./vistas/estadisticas.js")).estadisticas(ctx);
 const vistaReportes = async (ctx) => (await import("./vistas/reportes.js")).vistaReportes(ctx);
+const gantt = async (ctx) => (await import("./vistas/gantt.js")).gantt(ctx);
 
 const root = document.querySelector("#aplicacion");
 const pantallaEstrecha = matchMedia("(max-width: 991px)");
 const modulos = [
   ["Inicio", "grid-1x2", "/inicio"], ["Proyectos", "folder2-open", "/proyectos"],
   ["Mi actividad", "person-workspace", "/actividad"], ["Calendario", "calendar3", "/calendario"],
+  ["Gantt", "bar-chart-steps", "/gantt"],
   ["Notificaciones", "bell", "/notificaciones"], ["Usuarios", "people", "/usuarios", true],
   ["Reportes", "file-earmark-bar-graph", "/reportes", "reportes"],
   ["Bitácora", "journal-text", "/bitacora", true],
@@ -38,6 +40,7 @@ const rutas = [
   [new RegExp("^" + proyecto + "/dashboard$"), estadisticas],
   [new RegExp("^" + proyecto + "/bitacora$"), auditoria],
   [/^\/actividad$/, actividad], [/^\/calendario$/, calendario],
+  [/^\/gantt$/, gantt],
   [/^\/notificaciones$/, notificaciones], [/^\/perfil$/, perfil],
   [/^\/usuarios$/, usuarios, true], [/^\/bitacora$/, auditoria, true],
   [/^\/reportes$/, vistaReportes, "reportes"],

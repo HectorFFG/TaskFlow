@@ -19,8 +19,10 @@
 | Consultar equipos y sus integrantes | Global | Dirigidos | Equipos propios | — |
 | Agregar/retirar integrantes de un equipo | Global | Dirigidos | — | — |
 | Listar tareas y abrir el tablero | Global | Dirigidos | Solo tareas propias asignadas | — |
+| Consultar el cronograma Gantt | Global | Dirigidos | Solo tareas propias asignadas | — |
 | Consultar detalle de una tarea | Global | Dirigidos | Solo tarea propia asignada | — |
 | Crear y editar campos de tarea, asignar o reasignar | Global | Dirigidos | — | — |
+| Planificar fechas de una tarea activa desde Gantt | Proyecto activo | Proyecto activo dirigido | — | — |
 | Cambiar estado o reabrir tarea | Global | Dirigidos | Solo tarea propia asignada | — |
 | Indicar posición y reordenar tarjetas | Global | Dirigidos | — | — |
 | Archivar, restaurar o eliminar lógicamente tarea | Global | Dirigidos | — | — |

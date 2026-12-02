@@ -13,6 +13,7 @@ Proyecto 6 · Sistema de gestión de proyectos y tareas
 
 - Administración de cuentas y roles, proyectos, equipos e integrantes.
 - Tareas con responsables, fechas y prioridades, tablero Kanban, comentarios e historial.
+- Cronograma Gantt por proyecto con escalas de días, semanas y meses, filtros y edición autorizada de fechas.
 - Avance calculado, dashboard, calendario, avisos internos y actividad personal.
 - Vista previa, exportación PDF y Excel y bitácora por ámbito autorizado.
 
@@ -87,6 +88,7 @@ Las suites SQL y HTTP usan PostgreSQL temporal. La prueba de navegador usa Edge 
 - [Modelo ER](docs/entrega/diagramas/modelo-er-general.svg), [editable](docs/entrega/diagramas/modelo-er.drawio) y [diccionario](docs/entrega/DICCIONARIO.md).
 - [API REST](docs/API_REST.md), [OpenAPI 3.1](docs/taskflow.openapi.json) y [Postman](postman/README.md).
 - [Manual técnico](docs/entrega/03-manual-tecnico.md) y [manual de usuario](docs/entrega/04-manual-usuario.md).
+- [Cronograma Gantt](docs/GANTT.md).
 
 La configuración comprobada es local y de un solo proceso. Un despliegue compartido necesita revisar HTTPS, permisos del rol de ejecución y límites de solicitudes. Los reportes admiten hasta 5000 filas. El historial individual corresponde a los aportes reales del grupo.
 
