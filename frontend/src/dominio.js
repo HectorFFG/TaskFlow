@@ -32,5 +32,7 @@ export const accionesBitacora = {
   crear_subtarea: "Subtarea creada", editar_subtarea: "Subtarea actualizada", completar_subtarea: "Subtarea completada",
   reabrir_subtarea: "Subtarea reabierta", eliminar_subtarea: "Subtarea eliminada", ordenar_subtarea: "Subtarea reordenada",
   cargar_adjunto: "Adjunto cargado", retirar_adjunto: "Adjunto eliminado", descargar_adjunto: "Descarga de adjunto autorizada",
+  crear_dependencia: "Dependencia creada", eliminar_dependencia: "Dependencia retirada",
+  bloquear_tarea_dependencia: "Tarea bloqueada por dependencia", desbloquear_tarea_dependencia: "Tarea desbloqueada",
 };
 export const accionLegible = (accion) => accionesBitacora[accion] ?? accion.replaceAll("_", " ");

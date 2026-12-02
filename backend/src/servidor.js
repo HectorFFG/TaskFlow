@@ -9,8 +9,8 @@ async function iniciar() {
   pool.on("error", () => console.error("Conexión PostgreSQL inactiva interrumpida."));
 
   try {
-    const { rowCount } = await pool.query("SELECT 1 FROM public.taskflow_migraciones WHERE version=8");
-    if (!rowCount) throw new Error("La versión 8 del esquema TaskFlow es requerida.");
+    const { rowCount } = await pool.query("SELECT 1 FROM public.taskflow_migraciones WHERE version=9");
+    if (!rowCount) throw new Error("La versión 9 del esquema TaskFlow es requerida.");
     const app = await crearApp({ pool, config });
     const servidor = createServer({ requestTimeout: 15000, headersTimeout: 10000 }, app);
     servidor.once("error", async () => {

@@ -34,7 +34,13 @@
   --gantt-vencida: #b5394a;
   --gantt-hoy: #8e510b;
 }
-.gantt-matriz { min-width: calc(var(--gantt-ficha) + var(--gantt-ancho)); }
+.gantt-matriz { min-width: calc(var(--gantt-ficha) + var(--gantt-ancho)); position: relative; }
+.gantt-conexiones { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.gantt-conexion { fill: none; stroke: var(--azul); stroke-width: 1.5; }
+.gantt-punta { fill: var(--azul); }
+.gantt-conexion.gantt-flecha-pendiente { stroke: var(--gantt-hoy); stroke-dasharray: 4 2; }
+.gantt-punta.gantt-flecha-pendiente { fill: var(--gantt-hoy); }
+.gantt-conexiones-control { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; font-size: .88rem; }
 .gantt-cabecera, .gantt-fila { display: grid; grid-template-columns: var(--gantt-ficha) minmax(0, 1fr); }
 .gantt-cabecera { position: sticky; top: 0; z-index: 4; background: var(--tarjeta); min-height: 3.2rem; }
 .gantt-cabecera .gantt-ficha { align-content: center; background: var(--tarjeta); font-weight: 680; }
@@ -89,6 +95,7 @@
 }
 .gantt-barra:hover, .gantt-barra:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; z-index: 2; }
 .gantt-recorte-inicio { border-start-start-radius: 0; border-end-start-radius: 0; }
+.gantt-bloqueada { background: repeating-linear-gradient(135deg, var(--gantt-estado) 0 5px, var(--tarjeta) 5px 8px); }
 .gantt-recorte-fin { border-start-end-radius: 0; border-end-end-radius: 0; }
 .gantt-hoy { position: absolute; z-index: 2; inset-block: 0; border-inline-start: 2px dashed var(--gantt-hoy); pointer-events: none; }
 .gantt-hoy > span {

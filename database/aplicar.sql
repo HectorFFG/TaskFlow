@@ -50,4 +50,9 @@ SELECT NOT EXISTS (SELECT 1 FROM taskflow_migraciones WHERE version = 8) AS apli
     \ir migraciones/008_archivos_adjuntos.sql
     INSERT INTO taskflow_migraciones (version) VALUES (8);
 \endif
+SELECT NOT EXISTS (SELECT 1 FROM taskflow_migraciones WHERE version = 9) AS aplicar \gset
+\if :aplicar
+    \ir migraciones/009_dependencias_tareas.sql
+    INSERT INTO taskflow_migraciones (version) VALUES (9);
+\endif
 COMMIT;

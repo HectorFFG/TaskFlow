@@ -1,0 +1,308 @@
+{
+  "info": {
+    "name": "TaskFlow · Fase 13 · Dependencias",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Relaciones Fin a Inicio probadas en PostgreSQL temporal."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000/api/v1"
+    },
+    {
+      "key": "correoLider",
+      "value": ""
+    },
+    {
+      "key": "claveDemo",
+      "value": ""
+    },
+    {
+      "key": "tokenLider",
+      "value": ""
+    },
+    {
+      "key": "proyectoId",
+      "value": "20000000-0000-4000-8000-000000000001"
+    },
+    {
+      "key": "tareaId",
+      "value": ""
+    },
+    {
+      "key": "predecesoraId",
+      "value": ""
+    },
+    {
+      "key": "dependenciaId",
+      "value": ""
+    },
+    {
+      "key": "version",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Ingreso de líder",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{correoLider}}\",\n  \"contrasena\": \"{{claveDemo}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"tokenLider\", pm.response.json().datos.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crear predecesora",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Predecesora de verificación\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"predecesoraId\", pm.response.json().datos.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crear dependiente",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Sucesora de verificación\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"tareaId\", pm.response.json().datos.id);",
+              "pm.collectionVariables.set(\"version\", pm.response.json().datos.version);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vincular predecesora",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/dependencias",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"predecesoraId\": \"{{predecesoraId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"dependenciaId\", pm.response.json().datos.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar el motivo del bloqueo",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/dependencias",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Una predecesora pendiente\", () => pm.expect(pm.response.json().datos.pendientes).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Impedir el arranque",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/estado",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"en_proceso\",\n  \"version\": {{version}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"La regla rechaza el cambio\", () => pm.expect(pm.response.json().codigo).to.eql(\"TAREA_BLOQUEADA\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retirar la relación",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/dependencias/{{dependenciaId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comprobar desbloqueo",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/dependencias",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Sin predecesoras pendientes\", () => pm.expect(pm.response.json().datos.pendientes).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

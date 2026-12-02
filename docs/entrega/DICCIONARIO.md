@@ -1,6 +1,6 @@
 # Modelo definitivo y diccionario de datos
 
-Catálogo de PostgreSQL 18.7 consultado con el rol de aplicación. Tras la versión 8, el esquema público tiene 17 tablas (16 del dominio y una de migraciones), 121 columnas, 27 FK, 42 índices, 16 disparadores de usuario y 4 vistas.
+Catálogo de PostgreSQL 18.7 consultado con el rol de aplicación. Tras la versión 9, el esquema público tiene 18 tablas (17 del dominio y una de migraciones), 127 columnas, 30 FK, 47 índices, 16 disparadores de usuario y 4 vistas.
 
 ## Modelo relacional
 
@@ -20,6 +20,7 @@ Catálogo de PostgreSQL 18.7 consultado con el rol de aplicación. Tras la versi
 | `sesiones` | `id` | Vigencia y revocación de sesiones por usuario. El JWT se mantiene fuera de la base. |
 | `subtareas` | `id` | Lista ordenada de una tarea, con autoría, cumplimiento vigente, versión y baja lógica. |
 | `archivos_adjuntos` | `id` | Registra metadatos de archivos privados asociados a una tarea. |
+| `dependencias_tareas` | `id` | Arista Fin a Inicio entre dos tareas del mismo proyecto, con autoría y fecha. |
 | `tareas` | `id` | Trabajo asignable con fechas, estado, versión, prioridad y posición persistente. |
 | `taskflow_migraciones` | `version` | Registro técnico de versiones aplicadas. Independiente de los datos del dominio. |
 | `usuarios` | `id` | Cuentas, rol vigente, hash bcrypt y estado de acceso. |
@@ -445,6 +446,18 @@ Las tres FK usan `ON DELETE RESTRICT`. `subtarea_cumplimiento_coherente` exige a
 | `creado_en`, `eliminado_en` | `timestamptz` | Fecha de carga y fecha de retiro opcional. |
 
 Dos índices cubren el orden por tarea y la referencia al autor. El nombre de almacenamiento y la huella se reservan al servidor. [Consistencia y recuperación](../ADJUNTOS.md#almacenamiento-y-recuperación).
+
+### dependencias_tareas
+
+| Campo | Tipo | Uso |
+|---|---|---|
+| `id` | `uuid` | PK pública de la relación. |
+| `proyecto_id` | `uuid` | Parte de las FK compuestas de ambos extremos. |
+| `dependiente_id` y `predecesora_id` | `uuid` | Tareas distintas del mismo proyecto. La arista dirigida es única. |
+| `creada_por_id` | `uuid` | FK a la cuenta que creó la relación. |
+| `creada_en` | `timestamptz` | Fecha de creación registrada por PostgreSQL. |
+
+El índice único `tareas_proyecto_id_unico` respalda ambas FK. La relación única permite listar predecesoras y `dependencias_predecesora_idx` cubre el sentido inverso. [Reglas del grafo](../DEPENDENCIAS.md).
 
 ### taskflow_migraciones
 

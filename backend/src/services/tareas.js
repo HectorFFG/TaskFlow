@@ -1,6 +1,7 @@
 import * as tareas from "../models/tareas.js";
 import { resumenPorTarea } from "../models/subtareas.js";
 import { conteosPorTarea } from "../models/adjuntos.js";
+import { resumen as resumenDependencias } from "../models/dependencias.js";
 import { enTransaccion } from "../config/postgres.js";
 import { comprobarAmbito } from "../middlewares/autorizacion.js";
 import { obtenerMiembro } from "../models/equipos.js";
@@ -9,6 +10,7 @@ import { accesoDenegado, ErrorHttp, recursoAusente } from "../utils/http.js";
 import { comprobarVersion, mutarProyecto } from "./alcance.js";
 import { eventoProyecto } from "./proyectos.js";
 import { notificarCambio } from "./actividades.js";
+import { exigirSinDependencias, registrarBloqueo, verificarMovimiento } from "./reglas-dependencias.js";
 
 export const columnasKanban = ["pendiente", "en_proceso", "finalizado"];
 
@@ -16,8 +18,10 @@ export function gestiona(ambito) {
   return Boolean(ambito?.administrador || ambito?.dirige);
 }
 
-export function listaTareas(db, actor, proyectoId, ambito, entrada) {
-  return tareas.listarTareas(db, actor.id, proyectoId, gestiona(ambito), entrada);
+export async function listaTareas(db, actor, proyectoId, ambito, entrada) {
+  const respuesta = await tareas.listarTareas(db, actor.id, proyectoId, gestiona(ambito), entrada);
+  if (proyectoId) await resumenDependencias(db, proyectoId, respuesta.datos, actor.id, gestiona(ambito));
+  return respuesta;
 }
 
 export function calendario(db, actor, proyectoId, ambito, entrada) {
@@ -128,6 +132,7 @@ export function moverTarea(pool, actor, proyectoId, id, { estado, posicion, vers
 
     const mismaColumna = estado === anterior.estado;
     if (mismaColumna && (posicion === undefined || posicion === anterior.posicion)) return anterior;
+    const sucesoras = mismaColumna ? [] : await verificarMovimiento(db, proyectoId, anterior, estado);
     const destino = (await tareas.columna(db, proyectoId, estado)).filter((tarjeta) => tarjeta !== id);
     const ubicacion = posicion ?? destino.length + 1;
     if (ubicacion > destino.length + 1) {
@@ -143,6 +148,7 @@ export function moverTarea(pool, actor, proyectoId, id, { estado, posicion, vers
     }
     await registrarTarea(db, actor, actual, mismaColumna ? "ordenar" : "estado",
       diferencias(anterior, actual, ["estado", "posicion", "finalizadaEn"]), mismaColumna ? null : anterior.estado);
+    for (const sucesora of sucesoras) await registrarBloqueo(db, actor, proyectoId, sucesora, estado !== "finalizado", id);
     if (!mismaColumna) await notificarCambio(db, actor, actual, "estado");
     return actual;
   });
@@ -153,6 +159,7 @@ export function cambiarArchivoTarea(pool, actor, proyectoId, id, { archivada, ve
     const anterior = await detalleTarea(db, actor, proyectoId, id, ambito);
     comprobarVersion(anterior, version);
     if (anterior.archivada === archivada) return anterior;
+    if (archivada) await exigirSinDependencias(db, proyectoId, id);
     if (!archivada) await validarResponsable(db, proyectoId, anterior.responsableId);
 
     const columna = await tareas.columna(db, proyectoId, anterior.estado);
@@ -171,6 +178,7 @@ export function bajaTarea(pool, actor, proyectoId, id, version) {
   return mutarProyecto(pool, actor, proyectoId, { dirigir: true, escribir: true }, async (db, _p, ambito) => {
     const tarea = await detalleTarea(db, actor, proyectoId, id, ambito);
     comprobarVersion(tarea, version);
+    await exigirSinDependencias(db, proyectoId, id);
     await tareas.eliminarTarea(db, proyectoId, id);
     if (!tarea.archivada) {
       await deferirPosiciones(db);

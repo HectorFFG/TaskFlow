@@ -1,9 +1,10 @@
 import Sortable from "sortablejs";
 import { api, todos } from "../api/cliente.js";
-import { avisar, boton, el, enlace, icono, iniciales, vacio } from "../componentes/dom.js";
+import { avisar, boton, el, enlace, etiqueta, icono, iniciales, vacio } from "../componentes/dom.js";
 import { directorio, estados, prioridadTarea, rutaTarea } from "../dominio.js";
 import { contextoProyecto, encabezadoProyecto } from "./proyectos.js";
 import { abrirTarea, dialogoEstado, fechaTarea, moverTarea, nombreResponsable } from "./tareas.js";
+import { motivoBloqueo } from "./dependencias.js";
 
 export async function kanban(ctx) {
   const { base, proyecto, gestiona, editable } = await contextoProyecto(ctx);
@@ -35,16 +36,26 @@ export async function kanban(ctx) {
       fallbackTolerance: 4, animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 120,
       onEnd: async ({ from, to, item, oldIndex, newIndex }) => {
         if (from === to && oldIndex === newIndex) return;
+        const tarjeta = tarjetas.get(item.dataset.tarea);
+        const restaurar = () => {
+          item.remove();
+          from.insertBefore(item, from.children[oldIndex] ?? null);
+        };
+        const pendientes = tarjeta.dependencias?.pendientes ?? 0;
+        if (pendientes && to.dataset.estado !== "pendiente") {
+          restaurar();
+          avisar(motivoBloqueo(pendientes), "error");
+          return;
+        }
         instancias.forEach((s) => s.option("disabled", true));
         try {
-          await moverTarea(tarjetas.get(item.dataset.tarea), to.dataset.estado, gestiona ? newIndex + 1 : undefined);
+          await moverTarea(tarjeta, to.dataset.estado, gestiona ? newIndex + 1 : undefined);
           if (!ctx.signal.aborted) { avisar("Movimiento guardado."); ctx.recargar(); }
         } catch (error) {
           if (ctx.signal.aborted) return;
-          item.remove();
-          from.insertBefore(item, from.children[oldIndex] ?? null);
+          restaurar();
           instancias.forEach((s) => s.option("disabled", false));
-          avisar(error.estado === 409 ? "La tarea cambió. Se restauró su posición. Actualiza el tablero para continuar." : error.message, "error");
+          avisar(error.codigo === "VERSION_DESACTUALIZADA" ? "La tarea cambió. Se restauró su posición. Actualiza el tablero para continuar." : error.message, "error");
         }
       },
     }));
@@ -66,6 +77,8 @@ export async function kanban(ctx) {
 function tarjeta(ctx, tarea, nombres, arrastrar, activa, gestiona) {
   const responsable = nombreResponsable(tarea, nombres);
   const lista = tarea.resumenSubtareas;
+  const pendientes = tarea.dependencias?.pendientes ?? 0;
+  const predecesoras = tarea.dependencias?.predecesoras.filter((fila) => fila.estado !== "finalizado") ?? [];
   return el("li", { class: "tarjeta-kanban", "data-tarea": tarea.id },
     el("div", { class: "tarjeta-superior" }, prioridadTarea(tarea.prioridad),
       arrastrar && el("span", { class: "asa-kanban", title: "Arrastrar tarjeta" }, icono("grip-vertical"))),
@@ -77,5 +90,10 @@ function tarjeta(ctx, tarea, nombres, arrastrar, activa, gestiona) {
       `${lista.completadas}/${lista.total} subtareas completadas`),
     tarea.totalAdjuntos > 0 && el("span", { class: "kanban-adjuntos" }, icono("paperclip"),
       `${tarea.totalAdjuntos} ${tarea.totalAdjuntos === 1 ? "adjunto" : "adjuntos"}`),
-    activa && boton("Cambiar estado", () => dialogoEstado(ctx, tarea, gestiona), { clase: "btn btn-sm btn-outline-light mover-boton", simbolo: "arrow-left-right" }));
+    pendientes > 0 && el("div", { class: "kanban-dependencias" },
+      el("div", {}, etiqueta("Bloqueada", "urgente", "lock")), el("p", {}, motivoBloqueo(pendientes)),
+      predecesoras.length > 0 && el("ul", {}, predecesoras.map((fila) => el("li", {}, enlace(rutaTarea(tarea.proyectoId, fila.id), fila.titulo))))),
+    activa && boton("Cambiar estado", () => dialogoEstado(ctx, tarea, gestiona), {
+      clase: "btn btn-sm btn-outline-light mover-boton", simbolo: "arrow-left-right", disabled: pendientes > 0 && !gestiona,
+    }));
 }

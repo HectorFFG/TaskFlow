@@ -58,6 +58,12 @@ Las imágenes provienen de la aplicación con cuentas y proyectos ficticios.
 3. Marca la casilla para completarla y desmárcala para reabrirla. Un miembro ordinario solo puede hacerlo en las tareas que tiene asignadas y que siguen activas.
 4. Consulta el contador y el cumplimiento dentro de la tarea. Kanban muestra un conteo compacto. La tarea principal conserva su estado hasta que alguien lo cambie con el control de tareas.
 
+## Dependencias de tareas
+
+1. En una tarea pendiente de un proyecto que administras, abre **Dependencias → Agregar predecesora**. Selecciona otra tarea activa del proyecto y confirma.
+2. Consulta las predecesoras y sucesoras en el detalle. Si falta terminar alguna predecesora, Kanban muestra el bloqueo y conserva la tarjeta en **Pendiente**.
+3. Activa **Mostrar conexiones** en Gantt para ver las flechas entre barras de la página actual. En el detalle de cada tarea puedes consultar relaciones fuera del tramo y retirar una relación desde la sucesora si tienes permiso.
+
 ## Archivos adjuntos
 
 1. Dentro de la tarea abre **Archivos adjuntos**. Si puedes modificar esa tarea, selecciona hasta tres archivos y pulsa **Cargar archivos**.

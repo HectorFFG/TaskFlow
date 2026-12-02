@@ -45,7 +45,7 @@ try {
   delete entorno.PGPASSWORD;
   delete entorno.TASKFLOW_DEMO_PASSWORD;
   const cli = fileURLToPath(new URL("../node_modules/postman-cli/bin/postman.js", import.meta.url));
-  for (const fase of [3, 4, 6, 11, 12]) {
+  for (const fase of [3, 4, 6, 11, 12, 13]) {
     const coleccion = fileURLToPath(new URL("../../postman/TaskFlow-Fase-" + fase + ".postman_collection.json", import.meta.url));
     const fallo = await ejecutar(process.execPath, [
       cli, "collection", "run", coleccion, "--environment", archivo,

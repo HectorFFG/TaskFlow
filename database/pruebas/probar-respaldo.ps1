@@ -40,7 +40,7 @@ if ($LASTEXITCODE -ne 0) { throw 'No se pudo restaurar el respaldo aislado.' }
 # Compara el contenido y el esquema con una huella interna. No se muestran datos de cuentas.
 $tablas = @(
     'roles','estados','prioridades','usuarios','proyectos','integrantes','equipos','equipo_integrantes',
-    'tareas','subtareas','archivos_adjuntos','comentarios','historial_tareas','bitacora_actividades','sesiones','notificaciones','taskflow_migraciones'
+    'tareas','subtareas','archivos_adjuntos','dependencias_tareas','comentarios','historial_tareas','bitacora_actividades','sesiones','notificaciones','taskflow_migraciones'
 )
 $huellas = $tablas | ForEach-Object {
     "SELECT count(*), encode(sha256(convert_to(coalesce(string_agg(to_jsonb(t)::text, '' ORDER BY to_jsonb(t)::text), ''), 'UTF8')), 'hex') FROM public.$_ t"
