@@ -23,6 +23,7 @@ export function pestanas(ctx, proyecto) {
       if (ctx.ruta === base + sufijo || (sufijo && ctx.ruta.startsWith(base + sufijo + "/"))) a.setAttribute("aria-current", "page");
       return a;
     }),
+    enlace("/gantt?proyectoId=" + proyecto.id, "Gantt", "pestana", "bar-chart-steps"),
     dirige(ctx.usuario, proyecto) && enlace("/reportes?proyectoId=" + proyecto.id, "Reportes", "pestana", "file-earmark-bar-graph"));
 }
 

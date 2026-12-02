@@ -18,5 +18,6 @@ Las suites deben usar datos sintéticos creados en un entorno de pruebas. Para a
 - `./database/pruebas/ejecutar-aislado.ps1 -Suite ui` compila y verifica los recorridos de Edge. Define `TASKFLOW_NAVEGADOR=chrome` para Chrome.
 - `./database/pruebas/ejecutar-aislado.ps1 -Suite respaldo` compara el esquema y los datos restaurados.
 - Los recorridos de navegador cotejan avance, permisos y persistencia. Las capturas regenerables se guardan en `output/playwright/fase9`.
+- La regresión de Gantt usa tareas creadas a través de Express en PostgreSQL temporal. Incluye escalas, filtros, fechas incompletas, roles, edición, bitácora, móvil y conexión con Kanban. [Casos y ejecución](../docs/GANTT.md#verificación).
 
 [Ejecutor aislado](../database/pruebas/ejecutar-aislado.ps1) · [Pruebas de navegador](../frontend/tests/navegador.mjs)

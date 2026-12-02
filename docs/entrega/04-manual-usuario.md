@@ -44,6 +44,13 @@ Las imágenes provienen de la aplicación con cuentas y proyectos ficticios.
 ![Tablero de trabajo con los tres estados](../capturas/05-kanban-escritorio.png)
 
 <!-- pagina -->
+## Cronograma Gantt
+
+1. Abre **Gantt** desde el menú o desde un proyecto y elige el proyecto que vas a consultar.
+2. Selecciona **Días**, **Semanas** o **Meses**. Usa **Hoy**, los botones de periodo o el campo **Ir a fecha** para cambiar el tramo visible. En pantallas estrechas, desplaza el cronograma dentro de su panel.
+3. Filtra por responsable, prioridad y estado. Abre el detalle desde el nombre de la tarea o desde su barra. Si la tarea queda fuera del periodo, pulsa **Ir a sus fechas**.
+4. Administración y dirección pueden pulsar **Editar fechas**, completar inicio y vencimiento y seleccionar **Confirmar fechas**. Si falta una de las dos fechas, la fila queda visible sin barra ni duración estimada.
+
 ## Tarea, comentarios e historial
 
 - En **Tareas** o **Kanban**, abre una tarjeta. El detalle muestra estado, asignación, fechas y prioridad. El colaborador accede a sus tareas activas asignadas.
