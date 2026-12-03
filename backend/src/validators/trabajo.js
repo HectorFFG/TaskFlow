@@ -74,6 +74,7 @@ const p = ["proyectoId"];
 const e = [...p, "equipoId"];
 const t = [...p, "tareaId"];
 const c = [...t, "comentarioId"];
+const s = [...t, "subtareaId"];
 const nombres = ["nombre", "descripcion", "fechaInicio", "fechaFin"];
 const camposTarea = ["titulo", "descripcion", "responsableId", "prioridad", "fechaInicio", "fechaVencimiento"];
 const reglasTarea = () => [
@@ -107,6 +108,7 @@ export const reglas = {
   integranteEquipo: entrada([...e, "usuarioId"]),
   tarea: entrada(t),
   comentario: entrada(c),
+  subtarea: entrada(s),
   listaProyectos: consulta([], ["buscar", "estado", "liderId", "orden", "direccion", "resumen"], [
     textoConsulta("buscar"), opcionConsulta("estado", ["activo", "archivado"]), idConsulta("liderId"), booleanoConsulta("resumen"),
     ...reglasOrden(["nombre", "inicio", "creacion"]),
@@ -147,6 +149,13 @@ export const reglas = {
   ]),
   archivoTarea: cuerpo(t, ["archivada", "version"], [booleanoCuerpo("archivada"), enteroCuerpo("version")]),
   bajaTarea: entrada(t, [enteroConsulta("version")], ["version"], "query"),
+  altaSubtarea: cuerpo(t, ["titulo", "descripcion"], [textoCuerpo("titulo", 1, 120), textoCuerpo("descripcion", 0, 2000, true).optional()]),
+  editarSubtarea: cuerpo(s, ["titulo", "descripcion", "version"], [
+    textoCuerpo("titulo", 1, 120).optional(), textoCuerpo("descripcion", 0, 2000, true).optional(), enteroCuerpo("version"),
+  ]),
+  cumplimientoSubtarea: cuerpo(s, ["completada", "version"], [booleanoCuerpo("completada"), enteroCuerpo("version")]),
+  ordenSubtarea: cuerpo(s, ["posicion", "version"], [enteroCuerpo("posicion"), enteroCuerpo("version")]),
+  bajaSubtarea: entrada(s, [enteroConsulta("version")], ["version"], "query"),
   historial: consulta(t, ["accion", ...fechasActividad], [
     textoConsulta("accion", 64), fechaConsulta("desde"), fechaConsulta("hasta"),
   ], fechasActividad),

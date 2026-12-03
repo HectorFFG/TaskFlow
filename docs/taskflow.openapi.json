@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "TaskFlow API",
-    "version": "0.8.0",
+    "version": "0.11.0",
     "description": "API de TaskFlow para autenticación, gestión, estadísticas y reportes autorizados."
   },
   "servers": [
@@ -48,6 +48,9 @@
     },
     {
       "name": "Reportes"
+    },
+    {
+      "name": "Subtareas"
     }
   ],
   "paths": {
@@ -4292,7 +4295,7 @@
           "Tareas"
         ],
         "summary": "Consultar tablero Kanban",
-        "description": "Administrador o líder que dirige el proyecto. Los demás integrantes solo acceden a tareas propias activas. Cada columna devuelve su página y sus posiciones persistidas.",
+        "description": "Administrador o líder que dirige el proyecto. Los demás integrantes solo acceden a tareas propias activas. Cada columna devuelve su página y sus posiciones persistidas. Cada tarjeta incluye los conteos de subtareas activas en resumenSubtareas.",
         "x-roles": [
           "administrador",
           "lider",
@@ -7353,6 +7356,780 @@
           "lider"
         ]
       }
+    },
+    "/proyectos/{proyectoId}/tareas/{tareaId}/subtareas": {
+      "get": {
+        "operationId": "listarSubtareas",
+        "tags": [
+          "Subtareas"
+        ],
+        "summary": "Listar subtareas y cumplimiento",
+        "description": "Administrador o dirección del proyecto. Un miembro ordinario solo accede a la lista de sus tareas activas asignadas.",
+        "x-roles": [
+          "administrador",
+          "lider",
+          "colaborador"
+        ],
+        "parameters": [
+          {
+            "name": "proyectoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/ListaSubtareas"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "datos": {
+                    "subtareas": [],
+                    "total": 0,
+                    "completadas": 0,
+                    "porcentaje": 0
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "422": {
+            "$ref": "#/components/responses/HTTP422"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        }
+      },
+      "post": {
+        "operationId": "crearSubtarea",
+        "tags": [
+          "Subtareas"
+        ],
+        "summary": "Crear subtarea",
+        "description": "Administración o dirección del proyecto activo y tarea activa. La tarea puede estar finalizada.",
+        "x-roles": [
+          "administrador",
+          "lider"
+        ],
+        "parameters": [
+          {
+            "name": "proyectoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrearSubtarea"
+              },
+              "example": {
+                "titulo": "Revisar materiales",
+                "descripcion": null
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Subtarea creada",
+            "headers": {
+              "Location": {
+                "description": "Ruta del recurso creado",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/Subtarea"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "datos": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "tareaId": "00000000-0000-4000-8000-000000000002",
+                    "titulo": "Revisar materiales",
+                    "descripcion": null,
+                    "posicion": 1,
+                    "version": 1,
+                    "completada": false,
+                    "creadaPor": {
+                      "id": "00000000-0000-4000-8000-000000000003",
+                      "nombre": "Responsable de demostración"
+                    },
+                    "completadaPor": null,
+                    "creadaEn": "2026-12-02T10:00:00.000Z",
+                    "actualizadaEn": "2026-12-02T10:00:00.000Z",
+                    "completadaEn": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "409": {
+            "$ref": "#/components/responses/HTTP409"
+          },
+          "413": {
+            "$ref": "#/components/responses/HTTP413"
+          },
+          "415": {
+            "$ref": "#/components/responses/HTTP415"
+          },
+          "422": {
+            "$ref": "#/components/responses/HTTP422"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        }
+      }
+    },
+    "/proyectos/{proyectoId}/tareas/{tareaId}/subtareas/{subtareaId}": {
+      "get": {
+        "operationId": "detalleSubtarea",
+        "tags": [
+          "Subtareas"
+        ],
+        "summary": "Consultar subtarea",
+        "description": "Administrador o dirección del proyecto. Un miembro ordinario solo accede a la lista de sus tareas activas asignadas.",
+        "x-roles": [
+          "administrador",
+          "lider",
+          "colaborador"
+        ],
+        "parameters": [
+          {
+            "name": "proyectoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "subtareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/Subtarea"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "datos": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "tareaId": "00000000-0000-4000-8000-000000000002",
+                    "titulo": "Revisar materiales",
+                    "descripcion": null,
+                    "posicion": 1,
+                    "version": 1,
+                    "completada": false,
+                    "creadaPor": {
+                      "id": "00000000-0000-4000-8000-000000000003",
+                      "nombre": "Responsable de demostración"
+                    },
+                    "completadaPor": null,
+                    "creadaEn": "2026-12-02T10:00:00.000Z",
+                    "actualizadaEn": "2026-12-02T10:00:00.000Z",
+                    "completadaEn": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "422": {
+            "$ref": "#/components/responses/HTTP422"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "editarSubtarea",
+        "tags": [
+          "Subtareas"
+        ],
+        "summary": "Editar subtarea",
+        "description": "Administración o dirección del proyecto activo y tarea activa. La tarea puede estar finalizada.",
+        "x-roles": [
+          "administrador",
+          "lider"
+        ],
+        "parameters": [
+          {
+            "name": "proyectoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "subtareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditarSubtarea"
+              },
+              "example": {
+                "titulo": "Revisar agenda",
+                "version": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/Subtarea"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "datos": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "tareaId": "00000000-0000-4000-8000-000000000002",
+                    "titulo": "Revisar materiales",
+                    "descripcion": null,
+                    "posicion": 1,
+                    "version": 1,
+                    "completada": false,
+                    "creadaPor": {
+                      "id": "00000000-0000-4000-8000-000000000003",
+                      "nombre": "Responsable de demostración"
+                    },
+                    "completadaPor": null,
+                    "creadaEn": "2026-12-02T10:00:00.000Z",
+                    "actualizadaEn": "2026-12-02T10:00:00.000Z",
+                    "completadaEn": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "409": {
+            "$ref": "#/components/responses/HTTP409"
+          },
+          "413": {
+            "$ref": "#/components/responses/HTTP413"
+          },
+          "415": {
+            "$ref": "#/components/responses/HTTP415"
+          },
+          "422": {
+            "$ref": "#/components/responses/HTTP422"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "bajaSubtarea",
+        "tags": [
+          "Subtareas"
+        ],
+        "summary": "Eliminar lógicamente una subtarea",
+        "description": "Administración o dirección del proyecto activo y tarea activa. La tarea puede estar finalizada.",
+        "x-roles": [
+          "administrador",
+          "lider"
+        ],
+        "parameters": [
+          {
+            "name": "proyectoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "subtareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Subtarea retirada"
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "409": {
+            "$ref": "#/components/responses/HTTP409"
+          },
+          "422": {
+            "$ref": "#/components/responses/HTTP422"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        }
+      }
+    },
+    "/proyectos/{proyectoId}/tareas/{tareaId}/subtareas/{subtareaId}/cumplimiento": {
+      "patch": {
+        "operationId": "cumplimientoSubtarea",
+        "tags": [
+          "Subtareas"
+        ],
+        "summary": "Completar o reabrir subtarea",
+        "description": "Administrador, dirección o miembro ordinario responsable de la tarea activa. Registra actor y fecha sin modificar el estado de la tarea principal.",
+        "x-roles": [
+          "administrador",
+          "lider",
+          "colaborador"
+        ],
+        "parameters": [
+          {
+            "name": "proyectoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "subtareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CumplimientoSubtarea"
+              },
+              "example": {
+                "completada": true,
+                "version": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/Subtarea"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "datos": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "tareaId": "00000000-0000-4000-8000-000000000002",
+                    "titulo": "Revisar materiales",
+                    "descripcion": null,
+                    "posicion": 1,
+                    "version": 1,
+                    "completada": false,
+                    "creadaPor": {
+                      "id": "00000000-0000-4000-8000-000000000003",
+                      "nombre": "Responsable de demostración"
+                    },
+                    "completadaPor": null,
+                    "creadaEn": "2026-12-02T10:00:00.000Z",
+                    "actualizadaEn": "2026-12-02T10:00:00.000Z",
+                    "completadaEn": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "409": {
+            "$ref": "#/components/responses/HTTP409"
+          },
+          "413": {
+            "$ref": "#/components/responses/HTTP413"
+          },
+          "415": {
+            "$ref": "#/components/responses/HTTP415"
+          },
+          "422": {
+            "$ref": "#/components/responses/HTTP422"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        }
+      }
+    },
+    "/proyectos/{proyectoId}/tareas/{tareaId}/subtareas/{subtareaId}/posicion": {
+      "patch": {
+        "operationId": "ordenSubtarea",
+        "tags": [
+          "Subtareas"
+        ],
+        "summary": "Cambiar posición de una subtarea",
+        "description": "Administración o dirección del proyecto activo y tarea activa. La tarea puede estar finalizada.",
+        "x-roles": [
+          "administrador",
+          "lider"
+        ],
+        "parameters": [
+          {
+            "name": "proyectoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "subtareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrdenSubtarea"
+              },
+              "example": {
+                "posicion": 2,
+                "version": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/Subtarea"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "datos": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "tareaId": "00000000-0000-4000-8000-000000000002",
+                    "titulo": "Revisar materiales",
+                    "descripcion": null,
+                    "posicion": 1,
+                    "version": 1,
+                    "completada": false,
+                    "creadaPor": {
+                      "id": "00000000-0000-4000-8000-000000000003",
+                      "nombre": "Responsable de demostración"
+                    },
+                    "completadaPor": null,
+                    "creadaEn": "2026-12-02T10:00:00.000Z",
+                    "actualizadaEn": "2026-12-02T10:00:00.000Z",
+                    "completadaEn": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "409": {
+            "$ref": "#/components/responses/HTTP409"
+          },
+          "413": {
+            "$ref": "#/components/responses/HTTP413"
+          },
+          "415": {
+            "$ref": "#/components/responses/HTTP415"
+          },
+          "422": {
+            "$ref": "#/components/responses/HTTP422"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8441,7 +9218,7 @@
                 "tareas": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Tarea"
+                    "$ref": "#/components/schemas/TarjetaKanban"
                   }
                 },
                 "paginacion": {
@@ -9191,6 +9968,370 @@
           "filtros",
           "columnas",
           "filas"
+        ],
+        "additionalProperties": false
+      },
+      "ResumenSubtareas": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "completadas": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "total",
+          "completadas"
+        ],
+        "additionalProperties": false
+      },
+      "TarjetaKanban": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "proyectoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "titulo": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1
+          },
+          "descripcion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "responsableId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "prioridad": {
+            "type": "string",
+            "enum": [
+              "baja",
+              "media",
+              "alta",
+              "urgente"
+            ]
+          },
+          "fechaInicio": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "fechaVencimiento": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "pendiente",
+              "en_proceso",
+              "finalizado"
+            ]
+          },
+          "finalizadaEn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "posicion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "archivada": {
+            "type": "boolean"
+          },
+          "vencida": {
+            "type": "boolean"
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actualizadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resumenSubtareas": {
+            "$ref": "#/components/schemas/ResumenSubtareas"
+          }
+        },
+        "required": [
+          "id",
+          "proyectoId",
+          "titulo",
+          "descripcion",
+          "responsableId",
+          "prioridad",
+          "fechaInicio",
+          "fechaVencimiento",
+          "estado",
+          "finalizadaEn",
+          "posicion",
+          "version",
+          "archivada",
+          "vencida",
+          "creadoEn",
+          "actualizadoEn",
+          "resumenSubtareas"
+        ],
+        "additionalProperties": false
+      },
+      "Subtarea": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tareaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "descripcion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "posicion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "completada": {
+            "type": "boolean"
+          },
+          "creadaPor": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "nombre": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            },
+            "required": [
+              "id",
+              "nombre"
+            ],
+            "additionalProperties": false
+          },
+          "completadaPor": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "id",
+                  "nombre"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "creadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actualizadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completadaEn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "tareaId",
+          "titulo",
+          "descripcion",
+          "posicion",
+          "version",
+          "completada",
+          "creadaPor",
+          "completadaPor",
+          "creadaEn",
+          "actualizadaEn",
+          "completadaEn"
+        ],
+        "additionalProperties": false
+      },
+      "ListaSubtareas": {
+        "type": "object",
+        "properties": {
+          "subtareas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Subtarea"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "completadas": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "porcentaje": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "subtareas",
+          "total",
+          "completadas",
+          "porcentaje"
+        ],
+        "additionalProperties": false
+      },
+      "CrearSubtarea": {
+        "type": "object",
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "descripcion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "titulo"
+        ],
+        "additionalProperties": false
+      },
+      "EditarSubtarea": {
+        "type": "object",
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "descripcion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "CumplimientoSubtarea": {
+        "type": "object",
+        "properties": {
+          "completada": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "completada",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "OrdenSubtarea": {
+        "type": "object",
+        "properties": {
+          "posicion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "posicion",
+          "version"
         ],
         "additionalProperties": false
       }

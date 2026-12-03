@@ -1,6 +1,6 @@
 # Modelo definitivo y diccionario de datos
 
-Catálogo de PostgreSQL 18.7 consultado con el rol de aplicación. El esquema público tiene 15 tablas (14 del dominio y una de migraciones), 99 columnas, 22 FK, 34 índices, 15 disparadores de usuario y 4 vistas.
+Catálogo de PostgreSQL 18.7 consultado con el rol de aplicación. Tras la versión 7, el esquema público tiene 16 tablas (15 del dominio y una de migraciones), 111 columnas, 25 FK, 38 índices, 16 disparadores de usuario y 4 vistas.
 
 ## Modelo relacional
 
@@ -18,6 +18,7 @@ Catálogo de PostgreSQL 18.7 consultado con el rol de aplicación. El esquema p�
 | `proyectos` | `id` | Proyecto con fechas, dirección por membresía y ciclo de vida. |
 | `roles` | `codigo` | Catálogo de roles globales. |
 | `sesiones` | `id` | Vigencia y revocación de sesiones por usuario. El JWT se mantiene fuera de la base. |
+| `subtareas` | `id` | Lista ordenada de una tarea, con autoría, cumplimiento vigente, versión y baja lógica. |
 | `tareas` | `id` | Trabajo asignable con fechas, estado, versión, prioridad y posición persistente. |
 | `taskflow_migraciones` | `version` | Registro técnico de versiones aplicadas. Independiente de los datos del dominio. |
 | `usuarios` | `id` | Cuentas, rol vigente, hash bcrypt y estado de acceso. |
@@ -409,6 +410,25 @@ END` | Orden generado aplicable solo para tareas activas. |
 - Disparador `posicion_inicial` · `CREATE TRIGGER posicion_inicial BEFORE INSERT ON public.tareas FOR EACH ROW EXECUTE FUNCTION taskflow_posicion_inicial()`
 - Disparador `tocar_tareas` · `CREATE TRIGGER tocar_tareas BEFORE UPDATE ON public.tareas FOR EACH ROW EXECUTE FUNCTION taskflow_tocar()`
 - Disparador `validar_tarea` · `CREATE TRIGGER validar_tarea BEFORE INSERT OR UPDATE OF proyecto_id, responsable_id, fecha_inicio, fecha_vencimiento, archivada_en, eliminada_en ON public.tareas FOR EACH ROW EXECUTE FUNCTION taskflow_validar_tarea()`
+
+### subtareas
+
+| Campo | Tipo | Obligatorio | Uso |
+|---|---|---|---|
+| `id` | `uuid` | Sí | PK generada con `gen_random_uuid()`. |
+| `tarea_id` | `uuid` | Sí | FK a la tarea principal. |
+| `titulo` | `text` | Sí | De 1 a 120 caracteres. |
+| `descripcion` | `text` | No | Hasta 2000 caracteres. |
+| `posicion` | `integer` | Si está vigente | Orden positivo y único por tarea. |
+| `creada_por_id` | `uuid` | Sí | FK a la cuenta creadora. |
+| `completada_por_id` | `uuid` | Si está completada | FK a la cuenta que completó la operación. |
+| `completada_en` | `timestamptz` | Si está completada | Fecha del cumplimiento vigente. |
+| `eliminado_en` | `timestamptz` | Si está retirada | Marca de baja lógica. |
+| `version` | `integer` | Sí | Versión positiva para concurrencia. Empieza en 1. |
+| `creado_en` | `timestamptz` | Sí | Instante de creación. |
+| `actualizado_en` | `timestamptz` | Sí | Última modificación, renovada con `tocar_subtareas`. |
+
+Las tres FK usan `ON DELETE RESTRICT`. `subtarea_cumplimiento_coherente` exige autor y fecha juntos. `subtarea_posicion_vigente` reserva las posiciones a filas visibles. El índice único diferible `subtareas_orden` permite compactar y mover filas en transacciones. Los índices por creador y por autor del cumplimiento cubren las referencias a cuentas.
 
 ### taskflow_migraciones
 

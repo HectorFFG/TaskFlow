@@ -1,0 +1,22 @@
+.subtareas { display: grid; gap: .9rem; }
+.subtareas-progreso { display: grid; grid-template-columns: 1fr auto; gap: .35rem .8rem; color: var(--suave); }
+.subtareas-progreso strong { color: var(--texto); font-variant-numeric: tabular-nums; }
+.subtareas-progreso progress { grid-column: 1 / -1; width: 100%; height: .65rem; }
+.subtareas-advertencia { display: flex; gap: .55rem; margin: 0; padding: .65rem .85rem; border-inline-start: 3px solid #e0a54e; background: var(--tarjeta); }
+.subtareas-advertencia i { flex: none; }
+.subtareas-lista { margin: 0; padding: 0; border: 1px solid var(--borde); border-radius: .65rem; list-style: none; }
+.subtareas-fila { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: .75rem; padding: .85rem; }
+.subtareas-fila + .subtareas-fila { border-top: 1px solid var(--borde); }
+.subtareas-fila .form-check-input { width: 1.2rem; height: 1.2rem; cursor: pointer; }
+.subtareas-fila .form-check-input:disabled { cursor: default; }
+.subtareas-contenido { display: grid; gap: .28rem; overflow-wrap: anywhere; }
+.subtareas-contenido label { font-weight: 660; }
+.subtareas-contenido p, .subtareas-mensaje { margin: 0; }
+.subtareas-contenido small, .subtareas-mensaje { color: var(--suave); }
+.subtareas-acciones { justify-content: end; }
+.kanban-subtareas { display: flex; align-items: center; gap: .4rem; color: var(--suave); font-size: .78rem; }
+
+@media (max-width: 740px) {
+  .subtareas-fila { grid-template-columns: auto minmax(0, 1fr); }
+  .subtareas-acciones { grid-column: 2; justify-content: start; }
+}

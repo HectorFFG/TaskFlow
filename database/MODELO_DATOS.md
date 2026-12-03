@@ -1,6 +1,6 @@
 # Modelo relacional y diccionario
 
-TaskFlow usa 14 tablas de dominio más `taskflow_migraciones`, exclusiva del instalador. El diagrama de Fase 2 se conserva como [editable](modelo.drawio) y [exportación](modelo.svg). Las ampliaciones de Fase 4 están en el diccionario y las migraciones 5 y 6.
+TaskFlow usa 15 tablas de dominio más `taskflow_migraciones`, exclusiva del instalador. El diagrama de Fase 2 se conserva como [editable](modelo.drawio) y [exportación](modelo.svg). Las ampliaciones se detallan en el diccionario y las migraciones 5 a 7.
 
 ## Modelo y cardinalidades
 
@@ -19,6 +19,8 @@ TaskFlow usa 14 tablas de dominio más `taskflow_migraciones`, exclusiva del ins
 | estados → tareas / historial | 1 en tarea, 0..1 por estado anterior o nuevo | 0..N | estado_codigo, estado_anterior o estado_nuevo |
 | prioridades → tareas | 1 | 0..N | prioridad_codigo |
 | tareas → comentarios / historial | 1 | 0..N | tarea_id |
+| tareas → subtareas | 1 | 0..N | tarea_id |
+| usuarios → subtareas | 1 por creación, 0..1 por cumplimiento vigente | 0..N | creada_por_id, completada_por_id |
 | tareas → notificaciones | 1 | 0..N | tarea_id |
 | usuarios → notificaciones (destinatario) | 1 | 0..N | usuario_id |
 | usuarios → comentarios | 1 | 0..N | autor_id |
@@ -42,6 +44,7 @@ Los identificadores de entidades son UUID. Los de eventos son enteros grandes ge
 | `equipos` | PK `(proyecto_id UUID FK, id UUID)`, `nombre text` con unicidad activa por proyecto, `descripcion? text`, `eliminado_en? timestamptz` y timestamps de creación/actualización. |
 | `equipo_integrantes` | PK con `proyecto_id, equipo_id, usuario_id` UUID. Dos FK compuestas, una al equipo y otra a la membresía del proyecto. `retirado_en? timestamptz` y timestamps de creación/actualización. |
 | `tareas` | `id UUID PK`, `proyecto_id UUID FK`, `responsable_id? UUID` con FK compuesta al integrante, `estado_codigo text FK` con valor inicial pendiente, `prioridad_codigo text FK` con valor inicial media, `titulo text` de 1–120 caracteres, `descripcion? text` hasta 2000, `fecha_inicio? date`, `fecha_vencimiento? date`, `finalizada_en?, archivada_en?, eliminada_en? timestamptz`, `posicion int`, `posicion_activa? int` generada, `version int` y timestamps de creación/actualización. |
+| `subtareas` | `id UUID PK`, `tarea_id UUID FK`, `titulo text`, `descripcion? text`, `posicion? int`, `creada_por_id UUID FK`, `completada_por_id? UUID FK`, `completada_en? timestamptz`, `eliminado_en? timestamptz`, `version int` y timestamps de creación/actualización. El estado de cumplimiento se deriva de `completada_en`. |
 | `comentarios` | `id UUID PK`, `tarea_id UUID FK`, `autor_id UUID FK`, `texto text` de 1–2000 caracteres, `eliminado_en? timestamptz` y timestamps de creación/actualización. |
 | `historial_tareas` | `id bigint PK generado`, `tarea_id UUID FK`, `actor_id? UUID FK`, `accion text`, `estado_anterior? text FK`, `estado_nuevo? text FK`, `cambios jsonb` como objeto de diferencias, `ocurrido_en timestamptz`. |
 | `notificaciones` | `id UUID PK`, `usuario_id UUID FK`, `tarea_id UUID FK`, `tipo text` (asignacion/estado/cambio), `creada_en timestamptz`, `leida_en? timestamptz`. |
@@ -64,6 +67,7 @@ Los identificadores de entidades son UUID. Los de eventos son enteros grandes ge
 - Las FK mantienen `NO ACTION` para impedir daños en cascada. Los índices cubren dirección, membresía, tablero activo, responsable, comentarios, historia, bitácora y sesiones vigentes. La búsqueda parcial usa filtros parametrizados y no incorpora extensiones.
 - `v_tareas_activas` excluye tareas archivadas/eliminadas y proyectos eliminados. Un proyecto archivado conserva su lectura. `v_avance_proyectos` devuelve 0 % para cero tareas, y las métricas usan plazos locales de Honduras. Reabrir exige un estado no final con `finalizada_en` nula. Los eventos de cierre permanecen en historial.
 - `tareas_posicion_columna` asegura posiciones únicas para tarjetas activas en cada par proyecto/estado. Puede diferirse durante una transacción de reordenamiento. Las tarjetas archivadas o eliminadas tienen `posicion_activa` nula. [Restricciones diferibles en PostgreSQL](https://www.postgresql.org/docs/18/sql-set-constraints.html).
+- `subtareas_orden` asegura posiciones únicas por tarea. La baja lógica deja `posicion` nula. Las FK con `RESTRICT` conservan la tarea y las cuentas que referencian las subtareas. [Modelo de subtareas](../docs/SUBTAREAS.md#modelo-y-persistencia).
 
 ## Responsabilidad de servicios
 

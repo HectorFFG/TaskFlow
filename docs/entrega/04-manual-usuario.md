@@ -51,6 +51,13 @@ Las imágenes provienen de la aplicación con cuentas y proyectos ficticios.
 3. Filtra por responsable, prioridad y estado. Abre el detalle desde el nombre de la tarea o desde su barra. Si la tarea queda fuera del periodo, pulsa **Ir a sus fechas**.
 4. Administración y dirección pueden pulsar **Editar fechas**, completar inicio y vencimiento y seleccionar **Confirmar fechas**. Si falta una de las dos fechas, la fila queda visible sin barra ni duración estimada.
 
+## Subtareas y listas de verificación
+
+1. Abre una tarea desde **Tareas**, **Kanban** o **Gantt**. Busca **Subtareas** dentro del detalle.
+2. Si administras el proyecto, pulsa **Crear subtarea**. Puedes editar sus datos, cambiar su posición con **Subir** y **Bajar** o confirmar su eliminación.
+3. Marca la casilla para completarla y desmárcala para reabrirla. Un miembro ordinario solo puede hacerlo en las tareas que tiene asignadas y que siguen activas.
+4. Consulta el contador y el cumplimiento dentro de la tarea. Kanban muestra un conteo compacto. La tarea principal conserva su estado hasta que alguien lo cambie con el control de tareas.
+
 ## Tarea, comentarios e historial
 
 - En **Tareas** o **Kanban**, abre una tarjeta. El detalle muestra estado, asignación, fechas y prioridad. El colaborador accede a sus tareas activas asignadas.

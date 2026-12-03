@@ -35,11 +35,25 @@ test("conexión Pool, rol limitado y migración reproducida dos veces", async ()
   );
   assert.deepEqual(info, { base: "proyecto6_dev", usuario: "proyecto6_app", limitado: true });
   const { rows } = await pool.query("SELECT version FROM public.taskflow_migraciones ORDER BY version");
-  assert.deepEqual(rows.map((row) => row.version), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(rows.map((row) => row.version), [1, 2, 3, 4, 5, 6, 7]);
   const { rows: [tablas] } = await pool.query(
     "SELECT count(*)::int AS total FROM pg_catalog.pg_tables WHERE schemaname = 'public'",
   );
-  assert.equal(tablas.total, 15);
+  assert.equal(tablas.total, 16);
+});
+
+test("subtareas preservan sus referencias, posiciones y datos de finalización", async () => {
+  const insertar = async (campos, codigo) => {
+    await assert.rejects(pool.query(`INSERT INTO public.subtareas
+      (tarea_id,titulo,posicion,creada_por_id,completada_por_id,completada_en,eliminado_en)
+      VALUES ($1,'Elemento de prueba',$2,$3,$4,$5,$6)`, campos), { code: codigo });
+  };
+  const idInexistente = "00000000-0000-4000-8000-000000000001";
+  await insertar([idInexistente, 1, usuario(1), null, null, null], "23503");
+  await insertar([tarea(2), 0, usuario(1), null, null, null], "23514");
+  await insertar([tarea(2), null, usuario(1), null, null, null], "23514");
+  await insertar([tarea(2), 1, usuario(1), usuario(4), null, null], "23514");
+  await insertar([tarea(2), 1, usuario(1), null, new Date(), null], "23514");
 });
 
 test("el catálogo y las filas conservan sus referencias e índices de tareas", async () => {

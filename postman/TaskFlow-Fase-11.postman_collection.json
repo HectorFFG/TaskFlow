@@ -1,0 +1,567 @@
+{
+  "info": {
+    "name": "TaskFlow · Fase 11 · Subtareas",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Flujo automatizado con la semilla y credenciales temporales de PostgreSQL aislado."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000/api/v1"
+    },
+    {
+      "key": "correoLider",
+      "value": ""
+    },
+    {
+      "key": "correoColaborador",
+      "value": ""
+    },
+    {
+      "key": "claveDemo",
+      "value": ""
+    },
+    {
+      "key": "tokenLider",
+      "value": ""
+    },
+    {
+      "key": "tokenColaborador",
+      "value": ""
+    },
+    {
+      "key": "proyectoId",
+      "value": "20000000-0000-4000-8000-000000000001"
+    },
+    {
+      "key": "tareaId",
+      "value": "50000000-0000-4000-8000-000000000002"
+    },
+    {
+      "key": "subtareaId",
+      "value": ""
+    },
+    {
+      "key": "version",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Ingreso de líder",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{correoLider}}\",\n  \"contrasena\": \"{{claveDemo}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"tokenLider\", pm.response.json().datos.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ingreso de colaborador",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{correoColaborador}}\",\n  \"contrasena\": \"{{claveDemo}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"tokenColaborador\", pm.response.json().datos.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar lista inicial",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Lista vacía\", () => pm.expect(pm.response.json().datos.total).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crear subtarea",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Preparar materiales\",\n  \"descripcion\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"subtareaId\", pm.response.json().datos.id);",
+              "pm.collectionVariables.set(\"version\", pm.response.json().datos.version);",
+              "pm.test(\"Devuelve ubicación\", () => pm.expect(pm.response.headers.has(\"Location\")).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar subtarea",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas/{{subtareaId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Posición inicial\", () => pm.expect(pm.response.json().datos.posicion).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Editar subtarea",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas/{{subtareaId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Preparar material impreso\",\n  \"version\": {{version}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"version\", pm.response.json().datos.version);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Impedir edición a colaborador",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas/{{subtareaId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenColaborador}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Otro título\",\n  \"version\": {{version}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crear segunda subtarea",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Confirmar horario\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reordenar subtarea",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas/{{subtareaId}}/posicion",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"posicion\": 2,\n  \"version\": {{version}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"version\", pm.response.json().datos.version);",
+              "pm.test(\"Nueva posición\", () => pm.expect(pm.response.json().datos.posicion).to.eql(2));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Completar subtarea como responsable",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas/{{subtareaId}}/cumplimiento",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenColaborador}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"completada\": true,\n  \"version\": {{version}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"version\", pm.response.json().datos.version);",
+              "pm.test(\"Autor registrado\", () => pm.expect(pm.response.json().datos.completadaPor.id).to.be.a(\"string\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar avance interno",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Cumplimiento del 50 %\", () => pm.expect(pm.response.json().datos.porcentaje).to.eql(50));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reabrir subtarea",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas/{{subtareaId}}/cumplimiento",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenColaborador}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"completada\": false,\n  \"version\": {{version}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"version\", pm.response.json().datos.version);",
+              "pm.test(\"Se libera la fecha de cumplimiento\", () => pm.expect(pm.response.json().datos.completadaEn).to.eql(null));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retirar subtarea",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas/{{subtareaId}}?version={{version}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar subtarea retirada",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/subtareas/{{subtareaId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenLider}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

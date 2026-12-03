@@ -29,5 +29,7 @@ export const accionesBitacora = {
   editar: "Edición", estado: "Cambio de estado", ordenar: "Cambio de posición", restaurar: "Restauración",
   archivar: "Archivado", eliminar: "Baja", login: "Inicio de sesión",
   exportar_reporte: "Reporte exportado",
+  crear_subtarea: "Subtarea creada", editar_subtarea: "Subtarea actualizada", completar_subtarea: "Subtarea completada",
+  reabrir_subtarea: "Subtarea reabierta", eliminar_subtarea: "Subtarea eliminada", ordenar_subtarea: "Subtarea reordenada",
 };
 export const accionLegible = (accion) => accionesBitacora[accion] ?? accion.replaceAll("_", " ");
