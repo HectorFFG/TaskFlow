@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "TaskFlow · API completa",
-    "description": "Las 77 operaciones documentadas. Configura los IDs y variables en una sesión local. Usa las colecciones por fase para las regresiones automatizadas.",
+    "description": "Las 80 operaciones documentadas. Configura los IDs y variables en una sesión local. Usa las colecciones por fase para las regresiones automatizadas.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -92,6 +92,16 @@
     },
     {
       "key": "adjuntoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "dependenciaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "predecesoraId",
       "value": "",
       "type": "string"
     }
@@ -18026,6 +18036,44 @@
             "method": "DELETE",
             "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/adjuntos/{{adjuntoId}}",
             "description": "Administración, dirección del proyecto o responsable de la tarea. Requiere tarea y proyecto activos. Si eres miembro ordinario, solo puedes retirar tus cargas."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dependencias",
+      "item": [
+        {
+          "name": "GET Consultar predecesoras y sucesoras",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/dependencias",
+            "description": "Las cuentas ordinarias consultan sus tareas asignadas. Las predecesoras sin permiso de lectura se reflejan solo mediante conteos."
+          }
+        },
+        {
+          "name": "POST Crear dependencia Fin a Inicio",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/dependencias",
+            "description": "Administración o dirección de un proyecto activo. Ambas tareas deben pertenecer al mismo proyecto. La tarea dependiente debe estar pendiente.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"predecesoraId\": \"{{predecesoraId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE Retirar dependencia",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/proyectos/{{proyectoId}}/tareas/{{tareaId}}/dependencias/{{dependenciaId}}",
+            "description": "Administración o dirección de un proyecto activo. Ambas tareas deben pertenecer al mismo proyecto."
           }
         }
       ]

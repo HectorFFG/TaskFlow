@@ -35,11 +35,17 @@ test("conexión Pool, rol limitado y migración reproducida dos veces", async ()
   );
   assert.deepEqual(info, { base: "proyecto6_dev", usuario: "proyecto6_app", limitado: true });
   const { rows } = await pool.query("SELECT version FROM public.taskflow_migraciones ORDER BY version");
-  assert.deepEqual(rows.map((row) => row.version), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(rows.map((row) => row.version), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   const { rows: [tablas] } = await pool.query(
     "SELECT count(*)::int AS total FROM pg_catalog.pg_tables WHERE schemaname = 'public'",
   );
-  assert.equal(tablas.total, 17);
+  assert.equal(tablas.total, 18);
+});
+
+test("las dependencias no pueden tener el mismo extremo o cruzar proyectos", async () => {
+  const sql = "INSERT INTO public.dependencias_tareas (proyecto_id,dependiente_id,predecesora_id,creada_por_id) VALUES ($1,$2,$3,$4)";
+  await assert.rejects(pool.query(sql, [proyecto(1), tarea(2), tarea(2), usuario(1)]), { code: "23514" });
+  await assert.rejects(pool.query(sql, [proyecto(1), tarea(2), tarea(25), usuario(1)]), { code: "23503" });
 });
 
 test("los metadatos de archivos requieren tarea, autor, MIME autorizado y tamaño positivo", async () => {

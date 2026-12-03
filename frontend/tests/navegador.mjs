@@ -13,6 +13,7 @@ import { claveDemo, configPruebas, confirmarAislamiento, correoDemo } from "../.
 import { verificarGantt } from "./gantt-navegador.mjs";
 import { verificarSubtareas } from "./subtareas-navegador.mjs";
 import { verificarAdjuntos } from "./adjuntos-navegador.mjs";
+import { verificarDependencias } from "./dependencias-navegador.mjs";
 
 const frontend = fileURLToPath(new URL("../", import.meta.url));
 const canal = process.env.TASKFLOW_NAVEGADOR || "msedge";
@@ -569,6 +570,7 @@ try {
   await verificarGantt({ admin, lider, colab, base, pool, paso, accesibilidad, guardar });
   await verificarSubtareas({ lider, colab, base, pool, paso, accesibilidad, guardar });
   await verificarAdjuntos({ lider, colab, base, paso, accesibilidad, guardar });
+  await verificarDependencias({ lider, base, pool, paso, accesibilidad, guardar, moverConRaton });
   await admin.locator(".cuenta summary").click();
   await link(admin, "Mi perfil").click();
   await visible(encabezado(admin, "Mi perfil"));

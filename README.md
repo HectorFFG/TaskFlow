@@ -15,6 +15,7 @@ Proyecto 6 · Sistema de gestión de proyectos y tareas
 - Tareas con responsables, fechas y prioridades, tablero Kanban, comentarios e historial.
 - Listas de subtareas en el detalle, con cumplimiento interno, orden y conteo por tarjeta Kanban.
 - Archivos adjuntos de tarea con carga múltiple, vista de imágenes, descarga protegida y bitácora.
+- Dependencias Fin a Inicio con bloqueo de tareas, conexiones en Gantt y avisos en Kanban.
 - Cronograma Gantt por proyecto con escalas de días, semanas y meses, filtros y edición autorizada de fechas.
 - Avance calculado, dashboard, calendario, avisos internos y actividad personal.
 - Vista previa, exportación PDF y Excel y bitácora por ámbito autorizado.
@@ -93,6 +94,7 @@ Las suites SQL y HTTP usan PostgreSQL temporal. La prueba de navegador usa Edge 
 - [Cronograma Gantt](docs/GANTT.md).
 - [Subtareas y listas de verificación](docs/SUBTAREAS.md).
 - [Archivos adjuntos, almacenamiento y recuperación](docs/ADJUNTOS.md).
+- [Dependencias entre tareas y detección de ciclos](docs/DEPENDENCIAS.md).
 
 La configuración comprobada es local y de un solo proceso. Un despliegue compartido necesita revisar HTTPS, permisos del rol de ejecución y límites de solicitudes. Los reportes admiten hasta 5000 filas. El historial individual corresponde a los aportes reales del grupo.
 

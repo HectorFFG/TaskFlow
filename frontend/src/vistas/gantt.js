@@ -5,6 +5,7 @@ import { campo, dialogo, filtros, opcion, texto } from "../componentes/formulari
 import { directorio, dirige, editable, estados, estadoTarea, opciones, opcionesPersonas, prioridades, prioridadTarea, rutaProyecto, rutaTarea } from "../dominio.js";
 import { aFecha, escalas, esFecha, hoyLocal, isoDia, numeroDia, periodo, planificacion } from "../calendario-gantt.js";
 import { nombreResponsable } from "./tareas.js";
+import { conexionesGantt } from "./conexiones-gantt.js";
 
 const formatoDia = new Intl.DateTimeFormat("es-HN", { timeZone: "UTC", day: "numeric", weekday: "short" });
 const formatoSemana = new Intl.DateTimeFormat("es-HN", { timeZone: "UTC", day: "numeric", month: "short" });
@@ -64,6 +65,7 @@ function barraTarea(tarea, plan, rango, mostrarFecha) {
     clase: "btn btn-link gantt-fuera", simbolo: "calendar-event",
   });
   const clases = ["gantt-barra", tarea.vencida ? "vencida" : tarea.estado];
+  if (tarea.dependencias?.pendientes) clases.push("gantt-bloqueada");
   if (plan.desde < rango.desde) clases.push("gantt-recorte-inicio");
   if (plan.hasta > rango.hasta) clases.push("gantt-recorte-fin");
   const intervalo = `${fecha(tarea.fechaInicio)} – ${fecha(tarea.fechaVencimiento)} (${diasTexto(plan.duracion)})`;
@@ -82,9 +84,10 @@ function fila(tarea, nombres, { rango, escala, hoy, mostrarFecha, editar }) {
   const edicion = editar && boton("Editar fechas", () => editar(tarea), {
     simbolo: "pencil", clase: "btn btn-link gantt-editar",
   });
-  return el("li", { class: "gantt-fila" },
+  return el("li", { class: "gantt-fila", "data-tarea": tarea.id },
     el("div", { class: "gantt-ficha" }, detalle, el("span", { class: "gantt-responsable" }, icono("person"), nombreResponsable(tarea, nombres)),
       el("div", { class: "gantt-etiquetas" }, estadoTarea(tarea.estado), prioridadTarea(tarea.prioridad),
+        tarea.dependencias?.pendientes > 0 && etiqueta("Bloqueada", "urgente", "lock"),
         tarea.vencida && etiqueta("Vencida", "urgente", "exclamation-circle")),
       el("div", { class: "gantt-fechas" }, el("small", {}, "Inicio ", fecha(tarea.fechaInicio)),
         el("small", {}, "Vence ", fecha(tarea.fechaVencimiento)),
@@ -98,6 +101,7 @@ function cronograma(ctx, proyecto, tareas, nombres, vista) {
   const hoy = numeroDia(hoyLocal());
   const intervalo = el("span", { role: "status", class: "gantt-intervalo" });
   const matriz = el("div", { class: "gantt-matriz" });
+  const conexiones = conexionesGantt(matriz, tareas, ctx.signal);
   const region = el("div", { class: "gantt-scroll", tabindex: "0", role: "region", "aria-label": "Cronograma de tareas" }, matriz);
   const entrada = campo("fecha", "Ir a fecha", { tipo: "date", min: "0001-01-01", max: "9999-12-31", valor: vista.fecha });
   const inputFecha = entrada.querySelector("input");
@@ -134,6 +138,7 @@ function cronograma(ctx, proyecto, tareas, nombres, vista) {
     el("ul", { class: "gantt-filas", role: "list", "aria-label": "Tareas del cronograma" },
       tareas.map((t) => fila(t, nombres, { rango, escala, hoy, mostrarFecha, editar }))));
     region.scrollTo(0, 0);
+    conexiones.actualizar();
   }
 
   inputFecha.addEventListener("change", () => { if (esFecha(inputFecha.value)) mostrarFecha(inputFecha.value); });
@@ -142,7 +147,7 @@ function cronograma(ctx, proyecto, tareas, nombres, vista) {
     el("div", { class: "gantt-herramientas" },
       el("div", { class: "selector-vista", role: "group", "aria-label": "Escala temporal" }, escalasUi.map(([, control]) => control)),
       el("div", { class: "acciones" }, anterior, boton("Hoy", () => mostrarFecha(isoDia(hoy))), siguiente), entrada),
-    intervalo, region,
+    intervalo, conexiones.controles, region,
     el("ul", { class: "gantt-leyenda", role: "list", "aria-label": "Leyenda del cronograma" },
       [...Object.entries(estados), ["vencida", "Vencida"], ["incompleta", "Sin programación suficiente"], ["hoy", "Fecha actual"]]
         .map(([estado, rotulo]) => el("li", {}, el("span", { class: "gantt-muestra " + estado, "aria-hidden": "true" }), rotulo))));

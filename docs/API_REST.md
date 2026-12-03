@@ -1,6 +1,6 @@
 # Contrato de la API REST
 
-**Base local** `http://127.0.0.1:3000/api/v1`. Vite reenvía `/api` desde el mismo origen del frontend. Las rutas protegidas requieren `Authorization: Bearer <JWT>`. La versión de entrega documenta 77 operaciones con método, ruta, autenticación, alcance, parámetros, cuerpo, respuestas y ejemplos. [OpenAPI 3.1](taskflow.openapi.json) · [Colección de referencia](../postman/TaskFlow-API-completa.postman_collection.json)
+**Base local** `http://127.0.0.1:3000/api/v1`. Vite reenvía `/api` desde el mismo origen del frontend. Las rutas protegidas requieren `Authorization: Bearer <JWT>`. La versión de entrega documenta 80 operaciones con método, ruta, autenticación, alcance, parámetros, cuerpo, respuestas y ejemplos. [OpenAPI 3.1](taskflow.openapi.json) · [Colección de referencia](../postman/TaskFlow-API-completa.postman_collection.json)
 
 ## Convenciones de solicitud y respuesta
 
@@ -151,6 +151,18 @@ Las seis operaciones se anidan en `/proyectos/{proyectoId}/tareas/{tareaId}/adju
 | `DELETE /{adjuntoId}` | `204`. Retira el archivo. Requiere tarea activa y permiso de gestión o autoría de carga. |
 
 Los recursos ajenos devuelven `404`. La baja sin permiso devuelve `403`. El tamaño o la cantidad excedidos devuelven `413`. El formato incompatible devuelve `415`. El nombre inválido devuelve `422`. Un adjunto cuyo archivo falta produce `503`. Kanban añade `totalAdjuntos` por tarjeta visible. [Límites, bitácora y recuperación](ADJUNTOS.md).
+
+## Dependencias entre tareas
+
+Todas las rutas se anidan en `/proyectos/{proyectoId}/tareas/{tareaId}/dependencias` y requieren Bearer.
+
+| Operación | Alcance y respuesta |
+|---|---|
+| `GET` | `200` con predecesoras y sucesoras visibles, número de predecesoras pendientes y número fuera del acceso. |
+| `POST` | `201` al agregar `predecesoraId`. Solo administración o dirección autorizada de un proyecto activo. |
+| `DELETE /{dependenciaId}` | `204` al retirar una relación de la tarea dependiente. Solo administración o dirección autorizada. |
+
+Una relación con la propia tarea devuelve `422`. Un extremo ajeno o fuera del proyecto devuelve `404`. Ciclos, duplicados, fases incompatibles y tareas archivadas devuelven `409`. El listado de tareas del proyecto y Kanban incluyen `dependencias.pendientes` y las predecesoras visibles. Cambiar estados o archivar una tarea relacionada puede devolver `409`. [Políticas y detección de ciclos](DEPENDENCIAS.md).
 
 ## Calendario, actividades, avisos y auditoría
 

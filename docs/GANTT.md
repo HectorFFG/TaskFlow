@@ -23,7 +23,7 @@ La vista usa las rutas REST vigentes con el cliente Fetch de TaskFlow.
 | Listar tareas con filtros y paginación | `GET /api/v1/proyectos/{proyectoId}/tareas` |
 | Confirmar fechas con control de versión | `PATCH /api/v1/proyectos/{proyectoId}/tareas/{tareaId}` |
 
-El almacenamiento usa las columnas `tareas.fecha_inicio` y `tareas.fecha_vencimiento` del esquema existente. La integración conserva las seis versiones de base y los lockfiles vigentes. [Contrato de la API REST](API_REST.md).
+El almacenamiento usa las columnas `tareas.fecha_inicio` y `tareas.fecha_vencimiento` del esquema de tareas. Los bloqueos y las predecesoras visibles se consultan mediante la API y se pueden representar con **Mostrar conexiones**. Las flechas enlazan barras visibles, sin ajustar fechas. [Contrato de la API REST](API_REST.md) · [Dependencias Fin a Inicio](DEPENDENCIAS.md).
 
 ## Verificación
 

@@ -27,6 +27,8 @@
 | Consultar, previsualizar o descargar adjuntos | Global | Dirigidos | Solo en tarea activa propia asignada | — |
 | Cargar adjuntos | Tarea y proyecto activos | Tarea y proyecto activos dirigidos | Tarea activa propia asignada en proyecto activo | — |
 | Retirar adjuntos | Tarea y proyecto activos | Tarea y proyecto activos dirigidos | Carga propia de una tarea activa propia asignada en proyecto activo | — |
+| Consultar dependencias y bloqueos | Global | Dirigidos | Solo tarea activa propia asignada. Los extremos sin acceso quedan reservados. | — |
+| Agregar o retirar dependencias | Proyecto y tareas activos | Proyectos activos dirigidos y tareas activas | — | — |
 | Crear y editar campos de tarea, asignar o reasignar | Global | Dirigidos | — | — |
 | Planificar fechas de una tarea activa desde Gantt | Proyecto activo | Proyecto activo dirigido | — | — |
 | Cambiar estado o reabrir tarea | Global | Dirigidos | Solo tarea propia asignada | — |

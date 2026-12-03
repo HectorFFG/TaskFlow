@@ -107,6 +107,8 @@ export const reglas = {
   integranteProyecto: entrada([...p, "usuarioId"]),
   integranteEquipo: entrada([...e, "usuarioId"]),
   tarea: entrada(t),
+  dependencia: entrada([...t, "dependenciaId"]),
+  altaDependencia: cuerpo(t, ["predecesoraId"], [idCuerpo("predecesoraId")]),
   comentario: entrada(c),
   subtarea: entrada(s),
   listaProyectos: consulta([], ["buscar", "estado", "liderId", "orden", "direccion", "resumen"], [

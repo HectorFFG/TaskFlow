@@ -7,6 +7,7 @@ import {
 import { contextoProyecto, encabezadoProyecto } from "./proyectos.js";
 import { listaSubtareas } from "./subtareas.js";
 import { listaAdjuntos } from "./adjuntos.js";
+import { listaDependencias, motivoBloqueo } from "./dependencias.js";
 
 export const nombreResponsable = (tarea, personas) => tarea.responsableId
   ? personas.get(tarea.responsableId) ?? "Integrante no disponible" : "Sin responsable";
@@ -89,11 +90,12 @@ export function moverTarea(tarea, estado, posicion) {
 }
 
 export function dialogoEstado(ctx, tarea, gestor) {
+  const pendientes = tarea.dependencias?.pendientes ?? 0;
   dialogo({
     titulo: "Cambiar estado de la tarea",
-    descripcion: tarea.titulo,
+    descripcion: pendientes ? motivoBloqueo(pendientes) : tarea.titulo,
     campos: [
-      campo("estado", "Estado de destino", { lista: opciones(estados), valor: tarea.estado, required: true }),
+      campo("estado", "Estado de destino", { lista: opciones(pendientes ? { pendiente: estados.pendiente } : estados), valor: tarea.estado, required: true }),
       gestor && campo("posicion", "Posición en la columna", { tipo: "number", min: 1, step: 1,
         ayuda: "Opcional. Al cambiar de estado sin posición, la tarea se agrega al final." }),
     ],
@@ -144,14 +146,15 @@ export async function detalleTarea(ctx) {
   const { base, proyecto, editable, gestiona } = await contextoProyecto(ctx);
   const ruta = rutaTarea(proyecto.id, ctx.ids[1]);
   const comentariosRuta = ruta + "/comentarios";
-  const [resp, integrantes, comentarios, historial, subtareas, adjuntos] = await Promise.all([
+  const [resp, integrantes, comentarios, historial, subtareas, adjuntos, dependencias] = await Promise.all([
     api(ruta, { signal: ctx.signal }), todos(base + "/integrantes", {}, ctx.signal),
     api(comentariosRuta, { filtros: { pagina: ctx.filtros.comentarios, limite: 6 }, signal: ctx.signal }),
     gestiona && api(ruta + "/historial", { filtros: { pagina: ctx.filtros.historial, limite: 6 }, signal: ctx.signal }),
     api(ruta + "/subtareas", { signal: ctx.signal }),
     api(ruta + "/adjuntos", { signal: ctx.signal }),
+    api(ruta + "/dependencias", { signal: ctx.signal }),
   ]);
-  const tarea = resp.datos;
+  const tarea = { ...resp.datos, dependencias: dependencias.datos };
   const nombres = directorio(integrantes);
   const activa = !tarea.archivada && proyecto.estado === "activo";
   const archivar = () => dialogo({
@@ -170,7 +173,9 @@ export async function detalleTarea(ctx) {
 
   return el("div", { class: "pagina" },
     encabezadoProyecto(ctx, proyecto, tarea.titulo, [
-      activa && boton("Cambiar estado", () => dialogoEstado(ctx, tarea, gestiona), { clase: "btn btn-primary", simbolo: "arrow-left-right" }),
+      activa && boton("Cambiar estado", () => dialogoEstado(ctx, tarea, gestiona), {
+        clase: "btn btn-primary", simbolo: "arrow-left-right", disabled: !gestiona && dependencias.datos.pendientes > 0,
+      }),
       editable && activa && boton("Editar tarea", () => abrirTarea(ctx, base, tarea, integrantes), { simbolo: "pencil" }),
       editable && boton(tarea.archivada ? "Restaurar" : "Archivar", archivar, { simbolo: "archive" }),
       editable && boton("Dar de baja", baja, { simbolo: "trash" }),
@@ -184,6 +189,7 @@ export async function detalleTarea(ctx) {
         el("dt", {}, "Vencimiento"), el("dd", {}, fechaTarea(tarea)),
         el("dt", {}, "Finalización"), el("dd", {}, instante(tarea.finalizadaEn)),
       ))),
+    listaDependencias(ctx, tarea, dependencias.datos, editable && activa),
     listaSubtareas(ctx, ruta, tarea, subtareas.datos, { activa, gestiona }),
     listaAdjuntos(ctx, ruta, adjuntos.datos, { activa, gestiona }),
     panel("Comentarios", el("div", {},

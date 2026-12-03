@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { controladorTrabajo } from "../controllers/trabajo.js";
 import { controladorSubtareas } from "../controllers/subtareas.js";
+import { controladorDependencias } from "../controllers/dependencias.js";
 import { autorizarEquipo, autorizarProyecto, autorizarRoles, requerirSesion } from "../middlewares/autorizacion.js";
 import { reglas as v } from "../validators/trabajo.js";
 
@@ -8,6 +9,7 @@ export function rutasTrabajo(pool, auth) {
   const router = Router();
   const c = controladorTrabajo(pool);
   const s = controladorSubtareas(pool);
+  const d = controladorDependencias(pool);
   const sesion = requerirSesion(auth);
   const admin = autorizarRoles("administrador");
   const leer = autorizarProyecto(pool);
@@ -60,6 +62,10 @@ export function rutasTrabajo(pool, auth) {
   router.patch(t + "/archivo", sesion, v.archivoTarea, gestionar, c.archivoTarea);
   router.delete(t, sesion, v.bajaTarea, gestionar, c.bajaTarea);
   router.get(t + "/historial", sesion, v.historial, dirigir, c.historial);
+
+  router.get(t + "/dependencias", sesion, v.tarea, d.consultar);
+  router.post(t + "/dependencias", sesion, v.altaDependencia, gestionar, d.alta);
+  router.delete(t + "/dependencias/:dependenciaId", sesion, v.dependencia, gestionar, d.baja);
 
   router.get(listaSubtareas, sesion, v.tarea, s.consultar);
   router.post(listaSubtareas, sesion, v.altaSubtarea, gestionar, s.alta);

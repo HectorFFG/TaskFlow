@@ -21,5 +21,6 @@ Las suites deben usar datos sintéticos creados en un entorno de pruebas. Para a
 - La regresión de Gantt usa tareas creadas a través de Express en PostgreSQL temporal. Incluye escalas, filtros, fechas incompletas, roles, edición, bitácora, móvil y conexión con Kanban. [Casos y ejecución](../docs/GANTT.md#verificación).
 - La regresión de subtareas cubre integridad PostgreSQL, los endpoints en Supertest y Postman, y el flujo de navegador entre detalle, Kanban y Gantt. [Casos y ejecución](../docs/SUBTAREAS.md#pruebas-reproducibles).
 - La regresión de adjuntos genera documentos ficticios y separa el almacenamiento del entorno real. Comprueba tipos, límites, autorización, pérdida de archivos, compensación de fallos y uso desde el detalle de una tarea. [Casos y ejecución](../docs/ADJUNTOS.md#pruebas-reproducibles).
+- La regresión de dependencias verifica ciclos, concurrencia, permisos, bloqueo y reapertura, y el movimiento de tarjetas y las flechas en Gantt. [Casos y reglas](../docs/DEPENDENCIAS.md).
 
 [Ejecutor aislado](../database/pruebas/ejecutar-aislado.ps1) · [Pruebas de navegador](../frontend/tests/navegador.mjs)

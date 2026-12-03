@@ -16,6 +16,7 @@ const conflictos = new Map([
   ["tarea_responsable_activo", ["RESPONSABLE_INVALIDO", "El responsable requiere cuenta y membresía activas."]],
   ["tareas_posicion_columna", ["ORDEN_EN_CONFLICTO", "El orden de la columna cambió. Vuelve a consultar el tablero."]],
   ["subtareas_orden", ["ORDEN_EN_CONFLICTO", "El orden de las subtareas cambió. Vuelve a consultar la lista."]],
+  ["dependencia_unica", ["DEPENDENCIA_DUPLICADA", "La tarea ya tiene esa predecesora."]],
 ]);
 
 export async function transaccionDominio(pool, operacion) {

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "TaskFlow API",
-    "version": "0.12.0",
+    "version": "0.13.0",
     "description": "API de TaskFlow para autenticación, gestión, estadísticas y reportes autorizados."
   },
   "servers": [
@@ -54,6 +54,9 @@
     },
     {
       "name": "Adjuntos"
+    },
+    {
+      "name": "Dependencias"
     }
   ],
   "paths": {
@@ -3820,7 +3823,7 @@
           "Tareas"
         ],
         "summary": "Listar tareas del proyecto",
-        "description": "Administrador o líder que dirige el proyecto. Los demás integrantes solo acceden a tareas propias activas.",
+        "description": "Administrador o líder que dirige el proyecto. Los demás integrantes solo acceden a tareas propias activas. El resumen dependencias incluye las predecesoras pendientes y las visibles para el actor.",
         "x-roles": [
           "administrador",
           "lider",
@@ -4298,7 +4301,7 @@
           "Tareas"
         ],
         "summary": "Consultar tablero Kanban",
-        "description": "Administrador o líder que dirige el proyecto. Los demás integrantes solo acceden a tareas propias activas. Cada columna devuelve su página y sus posiciones persistidas. Cada tarjeta incluye los conteos de subtareas activas en resumenSubtareas. totalAdjuntos cuenta los archivos vigentes por tarjeta.",
+        "description": "Administrador o líder que dirige el proyecto. Los demás integrantes solo acceden a tareas propias activas. Cada columna devuelve su página y sus posiciones persistidas. Cada tarjeta incluye los conteos de subtareas activas en resumenSubtareas. totalAdjuntos cuenta los archivos vigentes por tarjeta. El resumen dependencias incluye las predecesoras pendientes y las visibles para el actor.",
         "x-roles": [
           "administrador",
           "lider",
@@ -4791,7 +4794,7 @@
           "Tareas"
         ],
         "summary": "Cambiar estado o posición",
-        "description": "Administrador o líder que dirige el proyecto. Los demás integrantes solo acceden a tareas propias activas. Con posición omitida, los cambios de estado agregan la tarjeta al final. La posición explícita requiere gestión del proyecto.",
+        "description": "Administrador o líder que dirige el proyecto. Los demás integrantes solo acceden a tareas propias activas. Con posición omitida, los cambios de estado agregan la tarjeta al final. La posición explícita requiere gestión del proyecto. Devuelve 409 si existen predecesoras pendientes o si reabrir la tarea rompería una sucesora activa.",
         "x-roles": [
           "administrador",
           "lider",
@@ -8715,6 +8718,248 @@
           }
         }
       }
+    },
+    "/proyectos/{proyectoId}/tareas/{tareaId}/dependencias": {
+      "get": {
+        "operationId": "listarDependencias",
+        "tags": [
+          "Dependencias"
+        ],
+        "summary": "Consultar predecesoras y sucesoras",
+        "description": "Las cuentas ordinarias consultan sus tareas asignadas. Las predecesoras sin permiso de lectura se reflejan solo mediante conteos.",
+        "x-roles": [
+          "administrador",
+          "lider",
+          "colaborador"
+        ],
+        "parameters": [
+          {
+            "name": "proyectoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/DetalleDependencias"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "422": {
+            "$ref": "#/components/responses/HTTP422"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        }
+      },
+      "post": {
+        "operationId": "crearDependencia",
+        "tags": [
+          "Dependencias"
+        ],
+        "summary": "Crear dependencia Fin a Inicio",
+        "description": "Administración o dirección de un proyecto activo. Ambas tareas deben pertenecer al mismo proyecto. La tarea dependiente debe estar pendiente.",
+        "x-roles": [
+          "administrador",
+          "lider"
+        ],
+        "parameters": [
+          {
+            "name": "proyectoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrearDependencia"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Relación creada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/DependenciaCreada"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "409": {
+            "$ref": "#/components/responses/HTTP409"
+          },
+          "413": {
+            "$ref": "#/components/responses/HTTP413"
+          },
+          "415": {
+            "$ref": "#/components/responses/HTTP415"
+          },
+          "422": {
+            "$ref": "#/components/responses/HTTP422"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        }
+      }
+    },
+    "/proyectos/{proyectoId}/tareas/{tareaId}/dependencias/{dependenciaId}": {
+      "delete": {
+        "operationId": "retirarDependencia",
+        "tags": [
+          "Dependencias"
+        ],
+        "summary": "Retirar dependencia",
+        "description": "Administración o dirección de un proyecto activo. Ambas tareas deben pertenecer al mismo proyecto.",
+        "x-roles": [
+          "administrador",
+          "lider"
+        ],
+        "parameters": [
+          {
+            "name": "proyectoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "dependenciaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Relación retirada"
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "409": {
+            "$ref": "#/components/responses/HTTP409"
+          },
+          "422": {
+            "$ref": "#/components/responses/HTTP422"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9577,6 +9822,9 @@
           "actualizadoEn": {
             "type": "string",
             "format": "date-time"
+          },
+          "dependencias": {
+            "$ref": "#/components/schemas/ResumenDependencias"
           }
         },
         "required": [
@@ -10672,6 +10920,9 @@
           "totalAdjuntos": {
             "type": "integer",
             "minimum": 0
+          },
+          "dependencias": {
+            "$ref": "#/components/schemas/ResumenDependencias"
           }
         },
         "required": [
@@ -10692,7 +10943,8 @@
           "creadoEn",
           "actualizadoEn",
           "resumenSubtareas",
-          "totalAdjuntos"
+          "totalAdjuntos",
+          "dependencias"
         ],
         "additionalProperties": false
       },
@@ -11034,6 +11286,188 @@
         "required": [
           "archivos",
           "limites"
+        ],
+        "additionalProperties": false
+      },
+      "ResumenDependencias": {
+        "type": "object",
+        "properties": {
+          "pendientes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "predecesoras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "titulo": {
+                  "type": "string"
+                },
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "pendiente",
+                    "en_proceso",
+                    "finalizado"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "titulo",
+                "estado"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "pendientes",
+          "predecesoras"
+        ],
+        "additionalProperties": false
+      },
+      "DetalleDependencias": {
+        "type": "object",
+        "properties": {
+          "pendientes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "predecesorasReservadas": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "predecesoras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "titulo": {
+                  "type": "string"
+                },
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "pendiente",
+                    "en_proceso",
+                    "finalizado"
+                  ]
+                },
+                "relacionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "creadaEn": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "titulo",
+                "estado",
+                "relacionId",
+                "creadaEn"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sucesoras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "titulo": {
+                  "type": "string"
+                },
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "pendiente",
+                    "en_proceso",
+                    "finalizado"
+                  ]
+                },
+                "relacionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "creadaEn": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "titulo",
+                "estado",
+                "relacionId",
+                "creadaEn"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "pendientes",
+          "predecesorasReservadas",
+          "predecesoras",
+          "sucesoras"
+        ],
+        "additionalProperties": false
+      },
+      "CrearDependencia": {
+        "type": "object",
+        "properties": {
+          "predecesoraId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "predecesoraId"
+        ],
+        "additionalProperties": false
+      },
+      "DependenciaCreada": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dependienteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "predecesoraId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "creadaEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "dependienteId",
+          "predecesoraId",
+          "creadaEn"
         ],
         "additionalProperties": false
       }
