@@ -58,6 +58,12 @@ Las imágenes provienen de la aplicación con cuentas y proyectos ficticios.
 3. Marca la casilla para completarla y desmárcala para reabrirla. Un miembro ordinario solo puede hacerlo en las tareas que tiene asignadas y que siguen activas.
 4. Consulta el contador y el cumplimiento dentro de la tarea. Kanban muestra un conteo compacto. La tarea principal conserva su estado hasta que alguien lo cambie con el control de tareas.
 
+## Archivos adjuntos
+
+1. Dentro de la tarea abre **Archivos adjuntos**. Si puedes modificar esa tarea, selecciona hasta tres archivos y pulsa **Cargar archivos**.
+2. Consulta nombre, formato, tamaño, autor y fecha. Las imágenes permiten **Vista previa**. Usa **Descargar** para guardar cualquier adjunto permitido, incluido PDF.
+3. Usa **Eliminar** y confirma para retirar el archivo. Una cuenta con permisos ordinarios puede retirar únicamente sus propias cargas mientras conserve acceso de escritura a la tarea.
+
 ## Tarea, comentarios e historial
 
 - En **Tareas** o **Kanban**, abre una tarjeta. El detalle muestra estado, asignación, fechas y prioridad. El colaborador accede a sus tareas activas asignadas.

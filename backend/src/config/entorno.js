@@ -1,3 +1,5 @@
+import { configurarAdjuntos } from "./adjuntos.js";
+
 export function cargarConfiguracion(entorno = process.env) {
   const ambiente = entorno.NODE_ENV || "development";
   const puerto = entorno.PORT || "3000";
@@ -23,6 +25,7 @@ export function cargarConfiguracion(entorno = process.env) {
     host: entorno.HOST || "127.0.0.1",
     puerto: Number(puerto),
     origenes,
+    adjuntos: configurarAdjuntos(entorno),
     jwt: {
       secreto: Buffer.from(jwtSecreto, "hex"),
       emisor: entorno.JWT_ISSUER || "taskflow-api",

@@ -47,13 +47,14 @@ export function consulta(filtros = {}) {
 export async function api(ruta, { method = "GET", datos, filtros, signal, publico = false, contenido } = {}) {
   const headers = { Accept: (contenido ?? "application/json") + ", application/problem+json" };
   const actual = sesion;
+  const multipart = datos instanceof FormData;
   if (!publico && actual) headers.Authorization = "Bearer " + actual.accessToken;
-  if (datos !== undefined) headers["Content-Type"] = "application/json";
+  if (datos !== undefined && !multipart) headers["Content-Type"] = "application/json";
   let respuesta;
   try {
     respuesta = await fetch(base + ruta + consulta(filtros), {
       method, headers, signal, credentials: "omit",
-      body: datos === undefined ? undefined : JSON.stringify(datos),
+      body: datos === undefined || multipart ? datos : JSON.stringify(datos),
     });
   } catch (error) {
     if (error.name === "AbortError") throw error;

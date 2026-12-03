@@ -17,7 +17,8 @@ $temporal = (Get-Item -LiteralPath $env:TEMP).FullName
 $espacio = Join-Path $temporal ('taskflow-f2-' + [guid]::NewGuid().ToString('N'))
 $datos = Join-Path $espacio 'datos'
 $archivoClave = Join-Path $espacio 'initdb.tmp'
-$keys = @('PGHOST','PGPORT','PGDATABASE','PGUSER','PGPASSWORD','PGOPTIONS','TASKFLOW_DEMO_PASSWORD','TF_CLAVE_PRUEBA','PGSSLMODE')
+$keys = @('PGHOST','PGPORT','PGDATABASE','PGUSER','PGPASSWORD','PGOPTIONS','TASKFLOW_DEMO_PASSWORD','TF_CLAVE_PRUEBA','PGSSLMODE',
+    'TASKFLOW_ADJUNTOS_DIR', 'TASKFLOW_ADJUNTOS_MAX_BYTES')
 $anteriores = @{}
 foreach ($key in $keys) { $anteriores[$key] = [Environment]::GetEnvironmentVariable($key, 'Process') }
 
@@ -104,6 +105,7 @@ GRANT USAGE, CREATE ON SCHEMA public TO proyecto6_app;
     $env:PGUSER = 'proyecto6_app'
     $env:PGPASSWORD = $claveApp
     $env:TASKFLOW_DEMO_PASSWORD = Nueva-Clave
+    $env:TASKFLOW_ADJUNTOS_DIR = Join-Path $espacio 'adjuntos-qa'
     & $runner migrar
     & $runner migrar
     & $runner demo

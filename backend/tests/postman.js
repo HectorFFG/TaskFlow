@@ -6,11 +6,12 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { crearApp } from "../src/app.js";
 import { crearPool } from "../src/config/postgres.js";
+import { pdfPrueba } from "./archivos-ficticios.js";
 import { claveAleatoria, claveDemo, configPruebas, confirmarAislamiento, correoDemo } from "./soporte.js";
 
 const ejecutar = promisify(execFile);
 const pool = crearPool();
-let servidor, temporal, archivo, informe;
+let servidor, temporal, archivo, informe, adjunto;
 try {
   await confirmarAislamiento(pool);
   const app = await crearApp({ pool, config: configPruebas() });
@@ -30,6 +31,8 @@ try {
   temporal = await mkdtemp(join(tmpdir(), "taskflow-postman-"));
   archivo = join(temporal, "prueba.postman_environment.json");
   informe = join(temporal, "resultado.json");
+  adjunto = join(temporal, "adjunto-qa.pdf");
+  await writeFile(adjunto, await pdfPrueba(), { flag: "wx", mode: 0o600 });
   await writeFile(archivo, JSON.stringify({
     name: "TaskFlow aislado",
     values: Object.entries(variables).map(([key, value]) => ({ key, value, enabled: true })),
@@ -42,10 +45,11 @@ try {
   delete entorno.PGPASSWORD;
   delete entorno.TASKFLOW_DEMO_PASSWORD;
   const cli = fileURLToPath(new URL("../node_modules/postman-cli/bin/postman.js", import.meta.url));
-  for (const fase of [3, 4, 6, 11]) {
+  for (const fase of [3, 4, 6, 11, 12]) {
     const coleccion = fileURLToPath(new URL("../../postman/TaskFlow-Fase-" + fase + ".postman_collection.json", import.meta.url));
     const fallo = await ejecutar(process.execPath, [
       cli, "collection", "run", coleccion, "--environment", archivo,
+      "--working-dir", temporal, "--no-insecure-file-read", "--no-upload-all-headers-and-bodies",
       "--no-report-events", "--timeout-request", "5000", "--reporters", "json",
       "--reporter-json-structure", "newman", "--reporter-json-export", informe,
       "--reporter-json-omitAllHeadersAndBody",
@@ -71,7 +75,7 @@ try {
   process.exitCode = 1;
 } finally {
   try {
-    for (const ruta of [archivo, informe].filter(Boolean)) {
+    for (const ruta of [archivo, informe, adjunto].filter(Boolean)) {
       await unlink(ruta).catch((error) => { if (error.code !== "ENOENT") throw error; });
     }
     if (temporal) await rmdir(temporal);

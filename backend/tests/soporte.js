@@ -9,7 +9,8 @@ export const claveDemo = () => {
 };
 export const claveAleatoria = () => randomBytes(24).toString("hex");
 export const configPruebas = () => ({
-  ...cargarConfiguracion({ NODE_ENV: "test", JWT_SECRET: randomBytes(32).toString("hex") }),
+  ...cargarConfiguracion({ NODE_ENV: "test", JWT_SECRET: randomBytes(32).toString("hex"),
+    TASKFLOW_ADJUNTOS_DIR: process.env.TASKFLOW_ADJUNTOS_DIR }),
   limiteLoginIp: 200,
   limiteLoginCuenta: 100,
 });

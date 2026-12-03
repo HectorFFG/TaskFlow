@@ -1,6 +1,6 @@
 # Modelo definitivo y diccionario de datos
 
-Catálogo de PostgreSQL 18.7 consultado con el rol de aplicación. Tras la versión 7, el esquema público tiene 16 tablas (15 del dominio y una de migraciones), 111 columnas, 25 FK, 38 índices, 16 disparadores de usuario y 4 vistas.
+Catálogo de PostgreSQL 18.7 consultado con el rol de aplicación. Tras la versión 8, el esquema público tiene 17 tablas (16 del dominio y una de migraciones), 121 columnas, 27 FK, 42 índices, 16 disparadores de usuario y 4 vistas.
 
 ## Modelo relacional
 
@@ -19,6 +19,7 @@ Catálogo de PostgreSQL 18.7 consultado con el rol de aplicación. Tras la versi
 | `roles` | `codigo` | Catálogo de roles globales. |
 | `sesiones` | `id` | Vigencia y revocación de sesiones por usuario. El JWT se mantiene fuera de la base. |
 | `subtareas` | `id` | Lista ordenada de una tarea, con autoría, cumplimiento vigente, versión y baja lógica. |
+| `archivos_adjuntos` | `id` | Registra metadatos de archivos privados asociados a una tarea. |
 | `tareas` | `id` | Trabajo asignable con fechas, estado, versión, prioridad y posición persistente. |
 | `taskflow_migraciones` | `version` | Registro técnico de versiones aplicadas. Independiente de los datos del dominio. |
 | `usuarios` | `id` | Cuentas, rol vigente, hash bcrypt y estado de acceso. |
@@ -429,6 +430,21 @@ END` | Orden generado aplicable solo para tareas activas. |
 | `actualizado_en` | `timestamptz` | Sí | Última modificación, renovada con `tocar_subtareas`. |
 
 Las tres FK usan `ON DELETE RESTRICT`. `subtarea_cumplimiento_coherente` exige autor y fecha juntos. `subtarea_posicion_vigente` reserva las posiciones a filas visibles. El índice único diferible `subtareas_orden` permite compactar y mover filas en transacciones. Los índices por creador y por autor del cumplimiento cubren las referencias a cuentas.
+
+### archivos_adjuntos
+
+| Campo | Tipo | Uso |
+|---|---|---|
+| `id` | `uuid` | PK pública del adjunto. |
+| `tarea_id`, `autor_id` | `uuid` | FK obligatorias con `ON DELETE RESTRICT`. |
+| `nombre` | `text` | Nombre original normalizado de 1 a 160 caracteres. |
+| `clave` | `uuid` | Identificador único para almacenamiento en disco. |
+| `mime` | `text` | PDF, PNG, JPEG o WEBP comprobado. |
+| `bytes` | `integer` | Tamaño de 1 a 10485760 bytes. |
+| `sha256` | `text` | Huella hexadecimal para comprobar integridad. |
+| `creado_en`, `eliminado_en` | `timestamptz` | Fecha de carga y fecha de retiro opcional. |
+
+Dos índices cubren el orden por tarea y la referencia al autor. El nombre de almacenamiento y la huella se reservan al servidor. [Consistencia y recuperación](../ADJUNTOS.md#almacenamiento-y-recuperación).
 
 ### taskflow_migraciones
 

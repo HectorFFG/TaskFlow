@@ -13,6 +13,19 @@ test("los parámetros conservan falsos y ceros y codifican texto", () => {
   assert.equal(consulta({ buscar: "R&D", pagina: 0, activo: false, campo: "" }), "?buscar=R%26D&pagina=0&activo=false");
 });
 
+test("Fetch envía FormData sin fijar manualmente el límite multipart", async () => {
+  abrirSesion(sesion);
+  const datos = new FormData();
+  datos.append("archivos", new Blob(["archivo de prueba"], { type: "text/plain" }), "prueba.txt");
+  vi.spyOn(globalThis, "fetch").mockImplementationOnce(async (_url, opciones) => {
+    assert.equal(opciones.body, datos);
+    assert.equal(opciones.headers["Content-Type"], undefined);
+    assert.equal(opciones.headers.Authorization, "Bearer temporal");
+    return Response.json({ datos: [] }, { status: 201 });
+  });
+  assert.deepEqual(await api("/adjuntos", { method: "POST", datos }), { datos: [] });
+});
+
 test("las mutaciones envían JSON y Bearer y aceptan 204", async () => {
   abrirSesion(sesion);
   vi.spyOn(globalThis, "fetch").mockImplementationOnce(async (url, opciones) => {

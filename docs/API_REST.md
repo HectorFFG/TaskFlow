@@ -1,6 +1,6 @@
 # Contrato de la API REST
 
-**Base local** `http://127.0.0.1:3000/api/v1`. Vite reenvía `/api` desde el mismo origen del frontend. Las rutas protegidas requieren `Authorization: Bearer <JWT>`. La versión de entrega documenta 71 operaciones con método, ruta, autenticación, alcance, parámetros, cuerpo, respuestas y ejemplos. [OpenAPI 3.1](taskflow.openapi.json) · [Colección de referencia](../postman/TaskFlow-API-completa.postman_collection.json)
+**Base local** `http://127.0.0.1:3000/api/v1`. Vite reenvía `/api` desde el mismo origen del frontend. Las rutas protegidas requieren `Authorization: Bearer <JWT>`. La versión de entrega documenta 77 operaciones con método, ruta, autenticación, alcance, parámetros, cuerpo, respuestas y ejemplos. [OpenAPI 3.1](taskflow.openapi.json) · [Colección de referencia](../postman/TaskFlow-API-completa.postman_collection.json)
 
 ## Convenciones de solicitud y respuesta
 
@@ -136,6 +136,21 @@ Agrega el prefijo `/proyectos/{proyectoId}/tareas/{tareaId}` a estas rutas. A si
 | `DELETE /subtareas/{subtareaId}` | A/D | `?version=…`. Retira la fila y compacta las posiciones. Devuelve `204`. |
 
 Las escrituras requieren que la tarea y el proyecto estén activos. Un proyecto o recurso ajeno devuelve `404`. Una operación vedada sobre un recurso visible devuelve `403`. Una versión obsoleta o un archivo devuelve `409`. Los datos inválidos devuelven `422`. Kanban añade `resumenSubtareas` a cada tarjeta visible con `total` y `completadas`. [Módulo de subtareas](SUBTAREAS.md).
+
+## Archivos adjuntos
+
+Las seis operaciones se anidan en `/proyectos/{proyectoId}/tareas/{tareaId}/adjuntos`. Todas requieren Bearer y acceso a la tarea. Los identificadores son UUID.
+
+| Operación y sufijo | Resultado |
+|---|---|
+| `GET` | `200`. Lista de metadatos y límites vigentes. |
+| `POST` | `201`. Envía de uno a tres archivos en el campo repetido `archivos` con `multipart/form-data`. Devuelve los metadatos del lote. |
+| `GET /{adjuntoId}` | `200`. Nombre, MIME, bytes, autor y fecha. |
+| `GET /{adjuntoId}/descarga` | `200`. Contenido binario con `Content-Disposition: attachment`. |
+| `GET /{adjuntoId}/vista` | `200` para PNG, JPEG y WEBP. Devuelve `415` para PDF. |
+| `DELETE /{adjuntoId}` | `204`. Retira el archivo. Requiere tarea activa y permiso de gestión o autoría de carga. |
+
+Los recursos ajenos devuelven `404`. La baja sin permiso devuelve `403`. El tamaño o la cantidad excedidos devuelven `413`. El formato incompatible devuelve `415`. El nombre inválido devuelve `422`. Un adjunto cuyo archivo falta produce `503`. Kanban añade `totalAdjuntos` por tarjeta visible. [Límites, bitácora y recuperación](ADJUNTOS.md).
 
 ## Calendario, actividades, avisos y auditoría
 

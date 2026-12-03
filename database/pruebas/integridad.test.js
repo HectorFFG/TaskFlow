@@ -35,11 +35,19 @@ test("conexión Pool, rol limitado y migración reproducida dos veces", async ()
   );
   assert.deepEqual(info, { base: "proyecto6_dev", usuario: "proyecto6_app", limitado: true });
   const { rows } = await pool.query("SELECT version FROM public.taskflow_migraciones ORDER BY version");
-  assert.deepEqual(rows.map((row) => row.version), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(rows.map((row) => row.version), [1, 2, 3, 4, 5, 6, 7, 8]);
   const { rows: [tablas] } = await pool.query(
     "SELECT count(*)::int AS total FROM pg_catalog.pg_tables WHERE schemaname = 'public'",
   );
-  assert.equal(tablas.total, 16);
+  assert.equal(tablas.total, 17);
+});
+
+test("los metadatos de archivos requieren tarea, autor, MIME autorizado y tamaño positivo", async () => {
+  const sql = `INSERT INTO public.archivos_adjuntos (tarea_id,autor_id,nombre,clave,mime,bytes,sha256)
+    VALUES ($1,$2,'prueba.pdf',gen_random_uuid(),$3,$4,repeat('0',64))`;
+  await assert.rejects(pool.query(sql, [tarea(2), usuario(1), "application/pdf", 0]), { code: "23514" });
+  await assert.rejects(pool.query(sql, [tarea(2), usuario(1), "text/plain", 100]), { code: "23514" });
+  await assert.rejects(pool.query(sql, ["00000000-0000-4000-8000-000000000001", usuario(1), "application/pdf", 100]), { code: "23503" });
 });
 
 test("subtareas preservan sus referencias, posiciones y datos de finalización", async () => {

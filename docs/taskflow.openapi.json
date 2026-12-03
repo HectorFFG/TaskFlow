@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "TaskFlow API",
-    "version": "0.11.0",
+    "version": "0.12.0",
     "description": "API de TaskFlow para autenticación, gestión, estadísticas y reportes autorizados."
   },
   "servers": [
@@ -51,6 +51,9 @@
     },
     {
       "name": "Subtareas"
+    },
+    {
+      "name": "Adjuntos"
     }
   ],
   "paths": {
@@ -4295,7 +4298,7 @@
           "Tareas"
         ],
         "summary": "Consultar tablero Kanban",
-        "description": "Administrador o líder que dirige el proyecto. Los demás integrantes solo acceden a tareas propias activas. Cada columna devuelve su página y sus posiciones persistidas. Cada tarjeta incluye los conteos de subtareas activas en resumenSubtareas.",
+        "description": "Administrador o líder que dirige el proyecto. Los demás integrantes solo acceden a tareas propias activas. Cada columna devuelve su página y sus posiciones persistidas. Cada tarjeta incluye los conteos de subtareas activas en resumenSubtareas. totalAdjuntos cuenta los archivos vigentes por tarjeta.",
         "x-roles": [
           "administrador",
           "lider",
@@ -8130,6 +8133,588 @@
           }
         }
       }
+    },
+    "/proyectos/{proyectoId}/tareas/{tareaId}/adjuntos": {
+      "get": {
+        "operationId": "listarAdjuntos",
+        "tags": [
+          "Adjuntos"
+        ],
+        "summary": "Listar archivos adjuntos",
+        "description": "Administración, dirección del proyecto o responsable de la tarea activa. Los recursos fuera de ámbito devuelven 404.",
+        "x-roles": [
+          "administrador",
+          "lider",
+          "colaborador"
+        ],
+        "parameters": [
+          {
+            "name": "proyectoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/ListaAdjuntos"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "422": {
+            "$ref": "#/components/responses/HTTP422"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        }
+      },
+      "post": {
+        "operationId": "cargarAdjuntos",
+        "tags": [
+          "Adjuntos"
+        ],
+        "summary": "Cargar archivos adjuntos",
+        "description": "Administración, dirección del proyecto o responsable de la tarea. Requiere tarea y proyecto activos. El lote se confirma como unidad.",
+        "x-roles": [
+          "administrador",
+          "lider",
+          "colaborador"
+        ],
+        "parameters": [
+          {
+            "name": "proyectoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "archivos": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                },
+                "required": [
+                  "archivos"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Lote cargado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Adjunto"
+                      }
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "409": {
+            "$ref": "#/components/responses/HTTP409"
+          },
+          "413": {
+            "$ref": "#/components/responses/HTTP413"
+          },
+          "415": {
+            "$ref": "#/components/responses/HTTP415"
+          },
+          "422": {
+            "$ref": "#/components/responses/HTTP422"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          },
+          "503": {
+            "$ref": "#/components/responses/HTTP503"
+          }
+        }
+      }
+    },
+    "/proyectos/{proyectoId}/tareas/{tareaId}/adjuntos/{adjuntoId}": {
+      "get": {
+        "operationId": "detalleAdjunto",
+        "tags": [
+          "Adjuntos"
+        ],
+        "summary": "Consultar metadatos de adjunto",
+        "description": "Administración, dirección del proyecto o responsable de la tarea activa. Los recursos fuera de ámbito devuelven 404.",
+        "x-roles": [
+          "administrador",
+          "lider",
+          "colaborador"
+        ],
+        "parameters": [
+          {
+            "name": "proyectoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "adjuntoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/Adjunto"
+                    }
+                  },
+                  "required": [
+                    "datos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "422": {
+            "$ref": "#/components/responses/HTTP422"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "eliminarAdjunto",
+        "tags": [
+          "Adjuntos"
+        ],
+        "summary": "Eliminar adjunto",
+        "description": "Administración, dirección del proyecto o responsable de la tarea. Requiere tarea y proyecto activos. Si eres miembro ordinario, solo puedes retirar tus cargas.",
+        "x-roles": [
+          "administrador",
+          "lider",
+          "colaborador"
+        ],
+        "parameters": [
+          {
+            "name": "proyectoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "adjuntoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Adjunto retirado"
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "409": {
+            "$ref": "#/components/responses/HTTP409"
+          },
+          "422": {
+            "$ref": "#/components/responses/HTTP422"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        }
+      }
+    },
+    "/proyectos/{proyectoId}/tareas/{tareaId}/adjuntos/{adjuntoId}/descarga": {
+      "get": {
+        "operationId": "descargarAdjunto",
+        "tags": [
+          "Adjuntos"
+        ],
+        "summary": "Descargar adjunto",
+        "description": "Administración, dirección del proyecto o responsable de la tarea activa. Los recursos fuera de ámbito devuelven 404. Devuelve una descarga y registra el acceso autorizado.",
+        "x-roles": [
+          "administrador",
+          "lider",
+          "colaborador"
+        ],
+        "parameters": [
+          {
+            "name": "proyectoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "adjuntoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contenido autenticado del adjunto",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "422": {
+            "$ref": "#/components/responses/HTTP422"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          },
+          "503": {
+            "$ref": "#/components/responses/HTTP503"
+          }
+        }
+      }
+    },
+    "/proyectos/{proyectoId}/tareas/{tareaId}/adjuntos/{adjuntoId}/vista": {
+      "get": {
+        "operationId": "visualizarAdjunto",
+        "tags": [
+          "Adjuntos"
+        ],
+        "summary": "Visualizar imagen adjunta",
+        "description": "Administración, dirección del proyecto o responsable de la tarea activa. Los recursos fuera de ámbito devuelven 404. Devuelve solo PNG, JPEG o WEBP.",
+        "x-roles": [
+          "administrador",
+          "lider",
+          "colaborador"
+        ],
+        "parameters": [
+          {
+            "name": "proyectoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tareaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "adjuntoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contenido autenticado del adjunto",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "415": {
+            "$ref": "#/components/responses/HTTP415"
+          },
+          "422": {
+            "$ref": "#/components/responses/HTTP422"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          },
+          "503": {
+            "$ref": "#/components/responses/HTTP503"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10083,6 +10668,10 @@
           },
           "resumenSubtareas": {
             "$ref": "#/components/schemas/ResumenSubtareas"
+          },
+          "totalAdjuntos": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -10102,7 +10691,8 @@
           "vencida",
           "creadoEn",
           "actualizadoEn",
-          "resumenSubtareas"
+          "resumenSubtareas",
+          "totalAdjuntos"
         ],
         "additionalProperties": false
       },
@@ -10332,6 +10922,118 @@
         "required": [
           "posicion",
           "version"
+        ],
+        "additionalProperties": false
+      },
+      "Adjunto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tareaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "mime": {
+            "type": "string",
+            "enum": [
+              "application/pdf",
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ]
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10485760
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "autor": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "nombre": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "nombre"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "tareaId",
+          "nombre",
+          "mime",
+          "bytes",
+          "creadoEn",
+          "autor"
+        ],
+        "additionalProperties": false
+      },
+      "ListaAdjuntos": {
+        "type": "object",
+        "properties": {
+          "archivos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Adjunto"
+            }
+          },
+          "limites": {
+            "type": "object",
+            "properties": {
+              "maxArchivo": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "maxArchivos": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "maxSolicitud": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "maxPorTarea": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "maxBytesTarea": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "maxArchivo",
+              "maxArchivos",
+              "maxSolicitud",
+              "maxPorTarea",
+              "maxBytesTarea"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "archivos",
+          "limites"
         ],
         "additionalProperties": false
       }

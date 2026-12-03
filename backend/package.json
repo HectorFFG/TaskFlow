@@ -10,10 +10,11 @@
     "dev": "node --env-file-if-exists=.env --watch src/servidor.js",
     "start": "node --env-file-if-exists=.env src/servidor.js",
     "test": "pwsh -NoProfile -File ../database/pruebas/ejecutar-aislado.ps1 -Suite api",
-    "test:api": "node --test --test-concurrency=1 tests/api.test.js tests/trabajo.test.js tests/estadisticas.test.js tests/subtareas.test.js",
+    "test:api": "node --test --test-concurrency=1 tests/api.test.js tests/trabajo.test.js tests/estadisticas.test.js tests/subtareas.test.js tests/adjuntos.test.js",
     "test:postman": "node tests/postman.js",
     "admin:provisionar": "node --env-file-if-exists=.env scripts/provisionar-admin.js",
     "db:verificar": "node --env-file-if-exists=.env scripts/verificar-db.js",
+    "adjuntos:auditar": "node --env-file-if-exists=.env scripts/auditar-adjuntos.js",
     "db:demo-hash": "node --env-file-if-exists=.env scripts/generar-hash-demo.js",
     "test:db": "node --env-file-if-exists=.env --test ../database/pruebas/integridad.test.js"
   },
@@ -27,6 +28,7 @@
     "express-validator": "7.3.2",
     "helmet": "8.3.0",
     "jsonwebtoken": "9.0.3",
+    "multer": "2.5.0",
     "pdfkit": "0.21.0",
     "pg": "8.23.1"
   },
